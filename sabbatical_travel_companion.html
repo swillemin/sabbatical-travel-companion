@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Sabbatical Travel Companion</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Leaflet.js Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Inline Web App Manifest via Data URI for Single-File PWA Installability -->
+    <link rel="manifest" id="pwa-manifest" href='data:application/manifest+json,{"name":"Sabbatical Travel Companion","short_name":"Sabbatical","start_url":".","display":"standalone","background_color":"#000000","theme_color":"#000000","description":"Offline-first travel companion for Steve & Michele 2027 European Sabbatical"}'>
+
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-subcard: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-color: #cbd5e1;
+            --input-bg: #ffffff;
+            --agenda-bg: #fefce8;
+            --agenda-border: #fde047;
+            --accent-blue: #2563eb;
+        }
+
+        body.oled-dark {
+            --bg-main: #000000;
+            --bg-card: #09090b;
+            --bg-subcard: #141417;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #27272a;
+            --input-bg: #121215;
+            --agenda-bg: #121107;
+            --agenda-border: #423d0a;
+            --accent-blue: #60a5fa;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: calc(76px + env(safe-area-inset-bottom, 20px));
+            transition: background-color 0.2s ease, color 0.2s ease;
+            overflow-x: hidden;
+        }
+
+        .theme-card {
+            background-color: var(--bg-card);
+            border-color: var(--border-color);
+            color: var(--text-main);
+        }
+
+        .theme-subcard {
+            background-color: var(--bg-subcard);
+            border-color: var(--border-color);
+            color: var(--text-main);
+        }
+
+        .theme-muted {
+            color: var(--text-muted);
+        }
+
+        .theme-input {
+            background-color: var(--input-bg) !important;
+            border: 2px solid var(--border-color) !important;
+            color: var(--text-main) !important;
+        }
+
+        .theme-input:focus {
+            border-color: var(--accent-blue) !important;
+            outline: none;
+        }
+
+        .theme-agenda {
+            background-color: var(--agenda-bg);
+            border-color: var(--agenda-border);
+            color: var(--text-main);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 1rem;
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        #map {
+            height: 245px;
+            width: 100%;
+            border-radius: 0.75rem;
+            z-index: 1;
+            background-color: var(--bg-subcard);
+        }
+
+        nav.bottom-nav {
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            padding-bottom: calc(8px + env(safe-area-inset-bottom, 12px));
+        }
+
+        .nav-item {
+            color: var(--text-muted);
+            transition: color 0.15s ease;
+        }
+
+        .nav-item.active {
+            color: var(--accent-blue);
+        }
+
+        /* Rich Text Agenda Formatting */
+        #local-agenda h3 {
+            font-weight: 800;
+            font-size: 1.02rem;
+            margin-top: 0.85rem;
+            margin-bottom: 0.3rem;
+            color: var(--accent-blue);
+        }
+
+        #local-agenda ul {
+            list-style-type: disc;
+            padding-left: 1.35rem;
+            margin-bottom: 0.55rem;
+        }
+
+        #local-agenda li {
+            margin-bottom: 0.3rem;
+            font-size: 0.9rem;
+            line-height: 1.35;
+        }
+
+        #local-agenda p {
+            margin-bottom: 0.45rem;
+            font-size: 0.92rem;
+        }
+
+        /* Show-Local High Visibility Typography */
+        .show-local-text {
+            font-size: 1.55rem !important;
+            line-height: 2rem !important;
+            font-weight: 800 !important;
+        }
+
+        /* Toast Notification */
+        #toast-msg {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-500 selection:text-white">
+
+    <!-- Sticky Offline Banner -->
+    <div id="network-banner" class="hidden bg-red-600 text-white text-center py-1.5 px-3 text-xs font-extrabold tracking-wide w-full sticky top-0 z-50 shadow-md">
+        <i class="fas fa-wifi-slash mr-1.5"></i> OFFLINE MODE: USING LOCAL CACHED DATA
+    </div>
+
+    <!-- Non-blocking Toast Message Box -->
+    <div id="toast-msg" class="fixed top-12 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-blue-600 text-white text-xs font-extrabold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none">
+        Action completed
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 1. BRIEF TAB (DAILY BRIEFING, CLOCKS, CONTEXT, WEATHER & MAP)       -->
+    <!-- =================================================================== -->
+    <div id="tab-location" class="tab-content active">
+        <!-- Header & Quick Theme Toggle -->
+        <div class="flex justify-between items-center mb-3">
+            <div>
+                <h1 class="text-xl font-black tracking-tight">Sabbatical Briefing</h1>
+                <p class="text-[11px] font-bold theme-muted">Steve &amp; Michele • June 2 – July 10, 2027</p>
+            </div>
+            <button onclick="toggleDarkMode()" aria-label="Toggle OLED Dark Mode" class="theme-card border px-3 py-2 rounded-xl text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1.5">
+                <i id="header-theme-icon" class="fas fa-moon text-blue-600"></i>
+                <span id="header-theme-label">OLED</span>
+            </button>
+        </div>
+
+        <!-- Live Dual Clocks: Charlotte (America/New_York) & Europe (Europe/Paris) -->
+        <div class="grid grid-cols-2 gap-2.5 mb-3">
+            <div class="theme-card border p-2.5 rounded-xl shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider theme-muted">Charlotte (ET)</p>
+                    <p id="clock-clt" class="text-base font-black font-mono">--:--:--</p>
+                </div>
+                <i class="fas fa-home text-blue-500 text-sm opacity-80"></i>
+            </div>
+            <div class="theme-card border p-2.5 rounded-xl shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider theme-muted">Europe (CET/CEST)</p>
+                    <p id="clock-cet" class="text-base font-black font-mono">--:--:--</p>
+                </div>
+                <i class="fas fa-globe-europe text-emerald-500 text-sm opacity-80"></i>
+            </div>
+        </div>
+
+        <!-- Context Card & Weather Card Grid -->
+        <div class="grid grid-cols-2 gap-2.5 mb-3">
+            <!-- Context Card -->
+            <div onclick="switchTab('tools')" class="theme-card border p-3 rounded-xl shadow-sm flex flex-col justify-center cursor-pointer active:opacity-80">
+                <p id="brief-location" class="text-sm font-extrabold leading-tight mb-1.5">Locating...</p>
+                <p class="text-xs font-semibold theme-muted truncate"><i class="fas fa-language text-blue-500 w-4"></i> <span id="brief-lang">...</span></p>
+                <p class="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-1 truncate"><i class="fas fa-coins w-4"></i> <span id="brief-rate">...</span></p>
+            </div>
+
+            <!-- Weather Snapshot Card -->
+            <div onclick="switchTab('weather')" class="theme-card border p-3 rounded-xl shadow-sm flex flex-col justify-center items-center text-center cursor-pointer active:opacity-80">
+                <div class="text-3xl font-black text-blue-600 dark:text-blue-400 leading-none" id="brief-temp">--°</div>
+                <p class="text-xs font-bold theme-muted mt-1.5" id="brief-highlow">H: --° L: --°</p>
+                <p class="text-[10px] font-semibold theme-muted mt-0.5 truncate max-w-full" id="brief-weather-city">Tap for forecast</p>
+            </div>
+        </div>
+
+        <!-- Pinned Agenda Card -->
+        <div onclick="switchTab('agenda')" class="theme-agenda border p-3 rounded-xl shadow-sm mb-3 flex items-start gap-2.5 cursor-pointer active:opacity-85">
+            <i class="fas fa-thumbtack text-amber-500 mt-0.5 text-sm"></i>
+            <div class="overflow-hidden w-full">
+                <p class="text-[10px] font-extrabold text-amber-700 dark:text-amber-400 uppercase tracking-wider mb-0.5">Pinned Agenda (Tap to Open)</p>
+                <p id="brief-note" class="text-sm font-extrabold truncate">Loading itinerary...</p>
+            </div>
+        </div>
+
+        <!-- Interactive Online GPS / Offline Itinerary Map Card -->
+        <div class="theme-card border p-2.5 rounded-xl shadow-sm mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+                <span id="map-snap-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-600 dark:text-blue-400">
+                    <i class="fas fa-satellite-dish mr-1"></i>Initializing Map...
+                </span>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="snapMapToAppropriateLocation(true)" title="Snap to Live GPS (Online) or Expected Stop (Offline)" class="theme-subcard border px-2.5 py-1 rounded-lg text-[11px] font-extrabold active:scale-95">
+                        <i class="fas fa-crosshairs text-blue-500 mr-1"></i>Snap
+                    </button>
+                    <button onclick="precacheItineraryMapTiles()" title="Download offline map tiles for all 2027 route stops" class="theme-subcard border px-2.5 py-1 rounded-lg text-[11px] font-extrabold active:scale-95">
+                        <i class="fas fa-cloud-download-alt text-emerald-500 mr-1"></i>Cache Maps
+                    </button>
+                </div>
+            </div>
+
+            <!-- Auto (GPS Online / Itinerary Offline) or Manual Stop Override -->
+            <select id="map-stop-select" onchange="onMapStopSelectChange()" class="theme-input w-full p-2 mb-2 rounded-lg text-xs font-extrabold">
+                <option value="auto" selected>Auto Snap: Live GPS (Online) / Expected Itinerary (Offline)</option>
+                <option value="budapest">Jun 3–5 • Budapest, Hungary (HUF)</option>
+                <option value="vienna">Jun 6–8 • Vienna, Austria (EUR)</option>
+                <option value="ljubljana">Jun 9–10 • Ljubljana, Slovenia (EUR)</option>
+                <option value="porec">Jun 11–13 • Poreč, Croatia (EUR)</option>
+                <option value="venice">Jun 14 • Venice, Italy (EUR)</option>
+                <option value="dolomites">Jun 15–18 • Italian Dolomites (EUR)</option>
+                <option value="garda">Jun 19–20 • Lake Garda, Italy (EUR)</option>
+                <option value="aosta">Jun 21–22 • Aosta Valley, Italy (EUR)</option>
+                <option value="courmayeur">Jun 23 • Courmayeur, Italy (EUR)</option>
+                <option value="chamonix">Jun 24 &amp; Jul 7 • Chamonix, France (EUR)</option>
+                <option value="tmb">Jun 25–Jul 6 • Tour du Mont Blanc Circuit (FR/IT/CH)</option>
+                <option value="geneva">Jul 8–10 • Geneva, Switzerland (CHF)</option>
+            </select>
+
+            <div id="map" class="border border-slate-300 dark:border-zinc-800"></div>
+        </div>
+
+        <!-- Nearby POI Quick-Launch Chips (Native geo: Map Search) -->
+        <div class="grid grid-cols-4 gap-1.5 mb-2.5">
+            <button onclick="openNativePOI('train station')" class="theme-card border py-2 px-1 rounded-xl text-[11px] font-extrabold shadow-sm active:scale-95 flex flex-col items-center gap-1">
+                <i class="fas fa-train text-blue-500 text-xs"></i>
+                <span>Train</span>
+            </button>
+            <button onclick="openNativePOI('pharmacy')" class="theme-card border py-2 px-1 rounded-xl text-[11px] font-extrabold shadow-sm active:scale-95 flex flex-col items-center gap-1">
+                <i class="fas fa-pills text-emerald-500 text-xs"></i>
+                <span>Pharmacy</span>
+            </button>
+            <button onclick="openNativePOI('grocery supermarket')" class="theme-card border py-2 px-1 rounded-xl text-[11px] font-extrabold shadow-sm active:scale-95 flex flex-col items-center gap-1">
+                <i class="fas fa-shopping-basket text-amber-500 text-xs"></i>
+                <span>Grocery</span>
+            </button>
+            <button onclick="openNativePOI('ATM bank')" class="theme-card border py-2 px-1 rounded-xl text-[11px] font-extrabold shadow-sm active:scale-95 flex flex-col items-center gap-1">
+                <i class="fas fa-money-check-alt text-purple-500 text-xs"></i>
+                <span>ATM</span>
+            </button>
+        </div>
+
+        <!-- Android Backcountry Navigation App Intents -->
+        <div class="grid grid-cols-2 gap-2.5">
+            <a href="intent://#Intent;scheme=gaiagps;package=com.trailbehind.android.gaiagps.pro;end" class="bg-emerald-700 text-white text-center py-3 rounded-xl font-extrabold text-xs shadow active:bg-emerald-800">
+                <i class="fas fa-mountain mr-1"></i> Launch Gaia GPS
+            </a>
+            <a href="intent://#Intent;scheme=farout;package=com.atlasguides.farout;end" class="bg-orange-600 text-white text-center py-3 rounded-xl font-extrabold text-xs shadow active:bg-orange-700">
+                <i class="fas fa-map-signs mr-1"></i> Launch FarOut
+            </a>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 2. VOICE TAB (TWO-WAY ON-DEVICE TRANSLATOR & OFFLINE PHRASEBOOK)    -->
+    <!-- =================================================================== -->
+    <div id="tab-translate" class="tab-content">
+        <div class="flex justify-between items-center mb-3">
+            <h2 class="text-xl font-black">Voice &amp; Phrases</h2>
+            <button onclick="toggleShowLocalSize()" id="btn-show-local" class="theme-card border px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm active:scale-95">
+                <i class="fas fa-text-height mr-1 text-blue-500"></i> Show-Local Size
+            </button>
+        </div>
+
+        <!-- Two-Way Speech-to-Text & Gemini Translation Card -->
+        <div class="theme-card border p-4 rounded-xl shadow-sm mb-4">
+            <!-- Direction Selector & Swap -->
+            <div class="flex items-center gap-2 mb-3">
+                <div class="flex-1">
+                    <label class="text-[10px] font-extrabold uppercase tracking-wider theme-muted block mb-1">Speak From</label>
+                    <select id="voice-source-lang" onchange="updateVoiceDirectionUI()" class="theme-input w-full p-2 rounded-lg text-xs font-extrabold">
+                        <option value="en-US" selected>English (US)</option>
+                        <option value="fr-FR">French (FR/CH/IT)</option>
+                        <option value="it-IT">Italian (IT/CH)</option>
+                        <option value="de-DE">German (AT/IT/CH)</option>
+                        <option value="hu-HU">Hungarian (HU)</option>
+                        <option value="sl-SI">Slovenian (SI)</option>
+                        <option value="hr-HR">Croatian (HR)</option>
+                    </select>
+                </div>
+
+                <button onclick="swapVoiceDirection()" aria-label="Swap speech direction" class="theme-subcard border p-2.5 rounded-xl mt-4 active:scale-90 transition">
+                    <i class="fas fa-exchange-alt text-blue-500"></i>
+                </button>
+
+                <div class="flex-1">
+                    <label class="text-[10px] font-extrabold uppercase tracking-wider theme-muted block mb-1">Target / Local</label>
+                    <select id="voice-target-lang" onchange="updateVoiceDirectionUI()" class="theme-input w-full p-2 rounded-lg text-xs font-extrabold">
+                        <option value="fr-FR" selected>French (FR/CH/IT)</option>
+                        <option value="it-IT">Italian (IT/CH)</option>
+                        <option value="de-DE">German (AT/IT/CH)</option>
+                        <option value="hu-HU">Hungarian (HU)</option>
+                        <option value="sl-SI">Slovenian (SI)</option>
+                        <option value="hr-HR">Croatian (HR)</option>
+                        <option value="en-US">English (US)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Offline Language Pack Availability Notice for Slovenian & Croatian -->
+            <div id="voice-pack-notice" class="hidden bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-300 rounded-lg p-2.5 mb-3 text-xs font-bold">
+                <i class="fas fa-info-circle mr-1"></i> Offline speech packs are unavailable for Slovenian/Croatian—use the Phrasebook below or native Google Translate when off-grid.
+            </div>
+
+            <!-- Mic, Gemini Translate & Clear Action Buttons -->
+            <div class="flex items-center gap-2 mb-3">
+                <button id="btn-mic-listen" onclick="startSpeechRecognition()" class="bg-blue-600 text-white rounded-xl py-3 px-3 font-extrabold text-xs shadow active:bg-blue-700 flex-1 flex items-center justify-center gap-1.5">
+                    <i class="fas fa-microphone"></i> <span id="mic-btn-text">Speak</span>
+                </button>
+                <button id="btn-gemini-translate" onclick="translateVoiceText(false)" class="bg-emerald-600 text-white rounded-xl py-3 px-3 font-extrabold text-xs shadow active:bg-emerald-700 flex-1 flex items-center justify-center gap-1.5">
+                    <i class="fas fa-language"></i> <span id="translate-btn-text">Translate</span>
+                </button>
+                <button onclick="clearVoiceBox()" aria-label="Clear text" class="theme-subcard border rounded-xl py-3 px-3 font-extrabold text-xs theme-muted active:scale-95">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Source Input / Transcript Box -->
+            <div class="relative mb-2.5">
+                <textarea id="voice-transcript-box" class="theme-input w-full p-3 pr-11 rounded-xl text-sm font-bold" rows="2" placeholder="Spoken words appear here, or type any phrase to translate..."></textarea>
+                <button onclick="speakSourceBox()" aria-label="Speak source text aloud" title="Speak source text" class="absolute right-2.5 top-2.5 theme-subcard border w-8 h-8 rounded-lg flex items-center justify-center text-xs active:scale-90">
+                    <i class="fas fa-volume-up theme-muted"></i>
+                </button>
+            </div>
+
+            <!-- Translated Output Box (Show to Locals + Speak Target Language) -->
+            <div class="theme-subcard border rounded-xl p-3">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span id="translation-status-label" class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                        <i class="fas fa-sparkles mr-1"></i>Translated Output (Tap Speaker to Play)
+                    </span>
+                    <button onclick="speakTranslatedBox()" aria-label="Speak translated text aloud" class="bg-blue-600 text-white px-2.5 py-1 rounded-lg text-xs font-extrabold shadow-sm active:scale-95 flex items-center gap-1">
+                        <i class="fas fa-volume-up"></i> Speak
+                    </button>
+                </div>
+                <textarea id="voice-translated-box" class="theme-input w-full p-2.5 rounded-lg text-sm font-extrabold" rows="2" placeholder="Translation appears here (requires Gemini key in Settings when online)..."></textarea>
+            </div>
+
+            <!-- Native Google Translate Offline App Fallback -->
+            <a href="intent://translate.google.com/#Intent;package=com.google.android.apps.translate;scheme=https;end" class="mt-3 theme-subcard border text-center py-2.5 px-3 rounded-xl font-extrabold text-xs block active:opacity-80">
+                <i class="fas fa-external-link-alt mr-1.5 text-blue-500"></i> Open Native Google Translate App (Offline Packs)
+            </a>
+        </div>
+
+        <!-- EU 112 Emergency Banner -->
+        <div class="bg-red-600 text-white p-3 rounded-xl shadow-sm mb-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <i class="fas fa-kit-medical text-xl"></i>
+                <div>
+                    <p class="text-xs font-black uppercase tracking-wider">European Emergency Number</p>
+                    <p class="text-[11px] font-semibold opacity-90">Police, Fire &amp; Ambulance across all 7 countries</p>
+                </div>
+            </div>
+            <a href="tel:112" class="bg-white text-red-700 font-black text-sm px-3.5 py-2 rounded-lg shadow active:scale-95">
+                Call 112
+            </a>
+        </div>
+
+        <!-- Categorized Offline Phrasebook with Language Filter -->
+        <div class="theme-card border p-4 rounded-xl shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 class="font-extrabold text-sm"><i class="fas fa-book-open mr-1.5 text-emerald-500"></i>Offline Phrasebook</h3>
+                <select id="phrasebook-lang" onchange="renderPhrasebook()" class="theme-input p-1.5 rounded-lg text-xs font-extrabold">
+                    <option value="fr-FR">French (FR / CH / Aosta)</option>
+                    <option value="it-IT">Italian (IT / Dolomites)</option>
+                    <option value="de-DE">German (AT / Dolomites / CH)</option>
+                    <option value="hu-HU">Hungarian (Budapest)</option>
+                    <option value="sl-SI">Slovenian (Ljubljana)</option>
+                    <option value="hr-HR">Croatian (Poreč / Istria)</option>
+                </select>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="flex gap-1.5 overflow-x-auto pb-2 mb-3">
+                <button onclick="setPhraseCategory('emergency')" id="cat-btn-emergency" class="phrase-cat-btn bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold shrink-0">Help &amp; Medical</button>
+                <button onclick="setPhraseCategory('trail')" id="cat-btn-trail" class="phrase-cat-btn theme-subcard border px-3 py-1.5 rounded-lg text-xs font-extrabold shrink-0">Trail &amp; Refuge</button>
+                <button onclick="setPhraseCategory('transit')" id="cat-btn-transit" class="phrase-cat-btn theme-subcard border px-3 py-1.5 rounded-lg text-xs font-extrabold shrink-0">Train &amp; Bus</button>
+                <button onclick="setPhraseCategory('dining')" id="cat-btn-dining" class="phrase-cat-btn theme-subcard border px-3 py-1.5 rounded-lg text-xs font-extrabold shrink-0">Water &amp; Food</button>
+            </div>
+
+            <div id="phrasebook-container" class="space-y-2.5"></div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 3. TOOLS TAB (ANY-TO-ANY ITINERARY CURRENCY & ALPINE UNIT CONVERTER) -->
+    <!-- =================================================================== -->
+    <div id="tab-tools" class="tab-content">
+        <h2 class="text-xl font-black mb-3">Sabbatical Tools</h2>
+
+        <!-- Merged Any-to-Any Itinerary Currency Converter -->
+        <div class="theme-card border p-4 rounded-xl shadow-sm mb-4">
+            <div class="flex justify-between items-center mb-1">
+                <h3 class="font-extrabold text-base"><i class="fas fa-coins text-emerald-500 mr-1.5"></i>Itinerary Currency</h3>
+                <button onclick="fetchExchangeRates(true)" class="bg-blue-600/10 text-blue-600 dark:text-blue-400 px-2.5 py-1 rounded-lg text-xs font-extrabold active:scale-95">
+                    <i class="fas fa-sync-alt mr-1"></i>Update Rates Now
+                </button>
+            </div>
+
+            <!-- Live Cross-Rate Banner -->
+            <div class="theme-subcard border rounded-lg px-3 py-2 my-2.5 flex items-center justify-between">
+                <span id="cross-rate-banner" class="text-xs font-black text-emerald-600 dark:text-emerald-400">1 USD = 0.9223 EUR</span>
+                <span id="rate-timestamp" class="text-[10px] font-bold theme-muted">Baseline cached</span>
+            </div>
+
+            <!-- From / Swap / To Bidirectional Inputs -->
+            <div class="flex items-center gap-2 mb-3">
+                <div class="flex-1">
+                    <label class="text-[10px] font-extrabold uppercase tracking-wider theme-muted block mb-1">From</label>
+                    <select id="currency-from" onchange="onCurrencySelectChange()" class="theme-input w-full p-2 mb-1.5 rounded-lg text-xs font-extrabold">
+                        <option value="USD" selected>USD ($) • US Dollar</option>
+                        <option value="EUR">EUR (€) • AT/HR/FR/IT/SI</option>
+                        <option value="HUF">HUF (Ft) • Hungary</option>
+                        <option value="CHF">CHF (Fr) • Switzerland</option>
+                    </select>
+                    <input type="text" inputmode="decimal" pattern="[0-9]*" id="amount-from" oninput="convertFromToTo()" class="theme-input w-full p-2.5 rounded-lg text-lg font-black" placeholder="0.00">
+                </div>
+
+                <button onclick="swapCurrencies()" aria-label="Swap From and To currencies" class="theme-subcard border w-11 h-11 rounded-xl mt-6 flex items-center justify-center shrink-0 active:scale-90 transition shadow-sm">
+                    <span class="text-base font-black text-blue-600 dark:text-blue-400">⇄</span>
+                </button>
+
+                <div class="flex-1">
+                    <label class="text-[10px] font-extrabold uppercase tracking-wider theme-muted block mb-1">To</label>
+                    <select id="currency-to" onchange="onCurrencySelectChange()" class="theme-input w-full p-2 mb-1.5 rounded-lg text-xs font-extrabold">
+                        <option value="USD">USD ($) • US Dollar</option>
+                        <option value="EUR" selected>EUR (€) • AT/HR/FR/IT/SI</option>
+                        <option value="HUF">HUF (Ft) • Hungary</option>
+                        <option value="CHF">CHF (Fr) • Switzerland</option>
+                    </select>
+                    <input type="text" inputmode="decimal" pattern="[0-9]*" id="amount-to" oninput="convertToToFrom()" class="theme-input w-full p-2.5 rounded-lg text-lg font-black" placeholder="0.00">
+                </div>
+            </div>
+
+            <!-- Quick-Amount Preset Buttons -->
+            <div class="grid grid-cols-6 gap-1.5">
+                <button onclick="applyPresetAmount(1)" class="theme-subcard border py-2 rounded-lg text-xs font-extrabold active:scale-95">1</button>
+                <button onclick="applyPresetAmount(10)" class="theme-subcard border py-2 rounded-lg text-xs font-extrabold active:scale-95">10</button>
+                <button onclick="applyPresetAmount(25)" class="theme-subcard border py-2 rounded-lg text-xs font-extrabold active:scale-95">25</button>
+                <button onclick="applyPresetAmount(50)" class="theme-subcard border py-2 rounded-lg text-xs font-extrabold active:scale-95">50</button>
+                <button onclick="applyPresetAmount(100)" class="theme-subcard border py-2 rounded-lg text-xs font-extrabold active:scale-95">100</button>
+                <button onclick="applyPresetAmount(1000)" class="theme-subcard border py-2 rounded-lg text-xs font-extrabold active:scale-95">1000</button>
+            </div>
+        </div>
+
+        <!-- Alpine & Trail Unit Converter (Offline) -->
+        <div class="theme-card border p-4 rounded-xl shadow-sm">
+            <h3 class="font-extrabold text-base mb-3"><i class="fas fa-ruler-combined text-blue-500 mr-1.5"></i>Alpine Unit Converter (Offline)</h3>
+
+            <!-- Distance: Miles <-> Kilometers -->
+            <p class="text-[10px] font-extrabold uppercase tracking-wider theme-muted mb-1">Trail Distance</p>
+            <div class="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                    <label class="text-xs font-bold theme-muted">Miles (mi)</label>
+                    <input type="text" inputmode="decimal" pattern="[0-9]*" id="unit-mi" oninput="convertUnit('mi')" class="theme-input w-full p-2 rounded-lg font-bold" placeholder="0">
+                </div>
+                <div>
+                    <label class="text-xs font-bold theme-muted">Kilometers (km)</label>
+                    <input type="text" inputmode="decimal" pattern="[0-9]*" id="unit-km" oninput="convertUnit('km')" class="theme-input w-full p-2 rounded-lg font-bold" placeholder="0">
+                </div>
+            </div>
+
+            <!-- Elevation: Feet <-> Meters -->
+            <p class="text-[10px] font-extrabold uppercase tracking-wider theme-muted mb-1">Mountain Elevation</p>
+            <div class="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                    <label class="text-xs font-bold theme-muted">Feet (ft)</label>
+                    <input type="text" inputmode="decimal" pattern="[0-9]*" id="unit-ft" oninput="convertUnit('ft')" class="theme-input w-full p-2 rounded-lg font-bold" placeholder="0">
+                </div>
+                <div>
+                    <label class="text-xs font-bold theme-muted">Meters (m)</label>
+                    <input type="text" inputmode="decimal" pattern="[0-9]*" id="unit-m" oninput="convertUnit('m')" class="theme-input w-full p-2 rounded-lg font-bold" placeholder="0">
+                </div>
+            </div>
+
+            <!-- Temperature: Fahrenheit <-> Celsius -->
+            <p class="text-[10px] font-extrabold uppercase tracking-wider theme-muted mb-1">Temperature</p>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="text-xs font-bold theme-muted">Fahrenheit (°F)</label>
+                    <input type="text" inputmode="decimal" pattern="[0-9]*" id="unit-f" oninput="convertUnit('f')" class="theme-input w-full p-2 rounded-lg font-bold" placeholder="0">
+                </div>
+                <div>
+                    <label class="text-xs font-bold theme-muted">Celsius (°C)</label>
+                    <input type="text" inputmode="decimal" pattern="[0-9]*" id="unit-c" oninput="convertUnit('c')" class="theme-input w-full p-2 rounded-lg font-bold" placeholder="0">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 4. WEATHER TAB (CURRENT + 2-DAY HIGH/LOW, PRECIP % & WIND FORECAST)  -->
+    <!-- =================================================================== -->
+    <div id="tab-weather" class="tab-content">
+        <div class="flex justify-between items-center mb-3">
+            <h2 class="text-xl font-black">Weather Forecast</h2>
+            <button onclick="refreshGPSAndWeather(true)" class="bg-blue-600/10 text-blue-600 dark:text-blue-400 px-3 py-1.5 rounded-lg text-xs font-extrabold active:scale-95">
+                <i class="fas fa-sync-alt mr-1"></i>Refresh
+            </button>
+        </div>
+
+        <div class="theme-card border p-5 rounded-xl shadow-sm text-center">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider theme-muted mb-1">Forecast Location</p>
+            <p class="text-lg font-black mb-2" id="weather-location">Detecting location...</p>
+
+            <div class="text-6xl font-black text-blue-600 dark:text-blue-400 mb-1 tracking-tighter" id="weather-current">--°F</div>
+            <p class="text-xs font-extrabold text-sky-600 dark:text-sky-400 mb-1" id="weather-current-wind">Wind: -- mph</p>
+            <p class="text-xs font-bold theme-muted mb-5" id="weather-timestamp">Waiting for sync...</p>
+
+            <div class="grid grid-cols-3 border-t border-slate-200 dark:border-zinc-800 pt-4 text-center">
+                <div class="border-r border-slate-200 dark:border-zinc-800 px-1">
+                    <p class="text-xs font-extrabold uppercase theme-muted mb-1">Today</p>
+                    <p class="text-sm font-black" id="weather-day0">H: --° L: --°</p>
+                    <p class="text-[11px] font-bold text-sky-600 dark:text-sky-400 mt-1" id="weather-day0-meta">--% • -- mph</p>
+                </div>
+                <div class="border-r border-slate-200 dark:border-zinc-800 px-1">
+                    <p class="text-xs font-extrabold uppercase theme-muted mb-1">Tomorrow</p>
+                    <p class="text-sm font-black" id="weather-day1">H: --° L: --°</p>
+                    <p class="text-[11px] font-bold text-sky-600 dark:text-sky-400 mt-1" id="weather-day1-meta">--% • -- mph</p>
+                </div>
+                <div class="px-1">
+                    <p class="text-xs font-extrabold uppercase theme-muted mb-1">Day 2</p>
+                    <p class="text-sm font-black" id="weather-day2">H: --° L: --°</p>
+                    <p class="text-[11px] font-bold text-sky-600 dark:text-sky-400 mt-1" id="weather-day2-meta">--% • -- mph</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 5. AGENDA TAB (PRE-LOADED 4-PHASE 2027 SABBATICAL ITINERARY)        -->
+    <!-- =================================================================== -->
+    <div id="tab-agenda" class="tab-content">
+        <div class="flex justify-between items-center mb-2">
+            <h2 class="text-xl font-black">2027 Itinerary</h2>
+            <div class="flex gap-2">
+                <button onclick="resetDefaultItinerary()" class="theme-card border px-2.5 py-1.5 rounded-lg text-xs font-extrabold shadow-sm active:scale-95">
+                    <i class="fas fa-undo mr-1 text-amber-500"></i>Reset Default
+                </button>
+                <button onclick="exportAgendaTxt()" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold shadow-sm active:bg-blue-700">
+                    <i class="fas fa-download mr-1"></i>Export .txt
+                </button>
+            </div>
+        </div>
+        <p class="text-xs font-semibold theme-muted mb-3">Tap anywhere below to edit confirmations, flight PNRs, or refuge notes. Auto-saves offline.</p>
+
+        <div id="local-agenda" contenteditable="true" class="theme-agenda border w-full p-4 rounded-xl shadow-sm outline-none overflow-y-auto" style="height: 62vh;"></div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 6. SETTINGS TAB (OLED DARK MODE & OFFLINE CACHE MANAGEMENT)         -->
+    <!-- =================================================================== -->
+    <div id="tab-settings" class="tab-content">
+        <h2 class="text-xl font-black mb-3">Settings &amp; Cache</h2>
+
+        <!-- OLED Dark Mode Toggle Card -->
+        <div class="theme-card border p-4 rounded-xl shadow-sm mb-4 flex items-center justify-between">
+            <div>
+                <h3 class="font-extrabold text-sm"><i class="fas fa-adjust text-blue-500 mr-1.5"></i>OLED True-Black Mode</h3>
+                <p class="text-xs theme-muted mt-0.5">Pure #000000 background for S23 battery savings; Daylight mode for sun.</p>
+            </div>
+            <button onclick="toggleDarkMode()" id="settings-dark-toggle" class="bg-blue-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold shadow active:scale-95">
+                Enable OLED
+            </button>
+        </div>
+
+        <!-- Offline Cache Status & Sync Card -->
+        <div class="theme-card border p-4 rounded-xl shadow-sm mb-4">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-extrabold text-sm"><i class="fas fa-database text-emerald-500 mr-1.5"></i>Offline Cache Summary</h3>
+                <button onclick="syncAllData(true)" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold shadow active:bg-emerald-700">
+                    <i class="fas fa-sync-alt mr-1"></i>Sync All Now
+                </button>
+            </div>
+
+            <div class="space-y-2.5 text-xs font-semibold">
+                <div class="flex justify-between py-1.5 border-b border-slate-200 dark:border-zinc-800">
+                    <span class="theme-muted">Cached GPS Region:</span>
+                    <span id="cache-gps-summary" class="font-extrabold">Not synced yet</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-slate-200 dark:border-zinc-800">
+                    <span class="theme-muted">Exchange Rates:</span>
+                    <span id="cache-rates-summary" class="font-extrabold">Baseline pre-seeded</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-slate-200 dark:border-zinc-800">
+                    <span class="theme-muted">Weather Forecast:</span>
+                    <span id="cache-weather-summary" class="font-extrabold">Not synced yet</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-slate-200 dark:border-zinc-800">
+                    <span class="theme-muted">Offline Map Tiles:</span>
+                    <span id="cache-tiles-summary" class="font-extrabold">Vector route ready</span>
+                </div>
+                <div class="flex justify-between py-1.5">
+                    <span class="theme-muted">Saved Itinerary:</span>
+                    <span id="cache-agenda-summary" class="font-extrabold">Pre-loaded</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Optional Gemini API Key Storage -->
+        <div class="theme-card border p-4 rounded-xl shadow-sm">
+            <h3 class="font-extrabold text-sm mb-1"><i class="fas fa-key text-amber-500 mr-1.5"></i>Gemini API Key (Voice Translation)</h3>
+            <p class="text-xs theme-muted mb-3">Stored exclusively in localStorage on this phone.</p>
+            <div class="flex shadow-sm">
+                <input type="password" id="gemini-key-input" class="theme-input w-full p-2.5 border-r-0 rounded-l-lg outline-none font-mono text-xs" placeholder="AIzaSy...">
+                <button onclick="saveApiKey()" class="bg-slate-900 dark:bg-blue-600 text-white px-4 py-2.5 rounded-r-lg text-xs font-extrabold active:opacity-80">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- BOTTOM NAVIGATION BAR (6 TABS + ANDROID SAFE AREA PADDING)          -->
+    <!-- =================================================================== -->
+    <nav class="bottom-nav fixed bottom-0 w-full flex justify-between px-1 pt-2 z-50">
+        <button onclick="switchTab('location')" id="nav-location" class="nav-item active flex flex-col items-center flex-1 py-1">
+            <i class="fas fa-calendar-day text-lg mb-0.5"></i><span class="text-[10px] font-extrabold">Brief</span>
+        </button>
+        <button onclick="switchTab('translate')" id="nav-translate" class="nav-item flex flex-col items-center flex-1 py-1">
+            <i class="fas fa-language text-lg mb-0.5"></i><span class="text-[10px] font-extrabold">Voice</span>
+        </button>
+        <button onclick="switchTab('tools')" id="nav-tools" class="nav-item flex flex-col items-center flex-1 py-1">
+            <i class="fas fa-toolbox text-lg mb-0.5"></i><span class="text-[10px] font-extrabold">Tools</span>
+        </button>
+        <button onclick="switchTab('weather')" id="nav-weather" class="nav-item flex flex-col items-center flex-1 py-1">
+            <i class="fas fa-cloud-sun text-lg mb-0.5"></i><span class="text-[10px] font-extrabold">Weather</span>
+        </button>
+        <button onclick="switchTab('agenda')" id="nav-agenda" class="nav-item flex flex-col items-center flex-1 py-1">
+            <i class="fas fa-book-open text-lg mb-0.5"></i><span class="text-[10px] font-extrabold">Agenda</span>
+        </button>
+        <button onclick="switchTab('settings')" id="nav-settings" class="nav-item flex flex-col items-center flex-1 py-1">
+            <i class="fas fa-cog text-lg mb-0.5"></i><span class="text-[10px] font-extrabold">Set</span>
+        </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- INLINE SERVICE WORKER REGISTRATION FOR OFFLINE APP SHELL CACHE      -->
+    <!-- =================================================================== -->
+    <script>
+        (function registerInlineServiceWorker() {
+            try {
+                const isValidOrigin = window.location.origin && window.location.origin !== 'null';
+                if ('serviceWorker' in navigator && isValidOrigin && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                    const swCode = [
+                        "const CACHE_NAME = 'sabbatical-pwa-v1';",
+                        "self.addEventListener('install', event => {",
+                        "    self.skipWaiting();",
+                        "    event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./']).catch(() => {})));",
+                        "});",
+                        "self.addEventListener('activate', event => {",
+                        "    event.waitUntil(self.clients.claim());",
+                        "});",
+                        "self.addEventListener('fetch', event => {",
+                        "    if (event.request.method !== 'GET') return;",
+                        "    event.respondWith(",
+                        "        fetch(event.request)",
+                        "            .then(response => {",
+                        "                const copy = response.clone();",
+                        "                caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy)).catch(() => {});",
+                        "                return response;",
+                        "            })",
+                        "            .catch(() => caches.match(event.request))",
+                        "    );",
+                        "});"
+                    ].join('\n');
+                    const blob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(blob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                }
+            } catch (e) {
+                // Ignore Service Worker registration in restricted preview iframes
+            }
+        })();
+    </script>
+
+    <!-- =================================================================== -->
+    <!-- MAIN APPLICATION LOGIC                                              -->
+    <!-- =================================================================== -->
+    <script>
+        // -------------------------------------------------------------------
+        // 1. GLOBAL STATE, COUNTRY METADATA & PRE-SEEDED OFFLINE DATA
+        // -------------------------------------------------------------------
+        const COUNTRY_META = {
+            "Hungary": { currency: "HUF", langLabel: "Hungarian", voiceCode: "hu-HU" },
+            "Austria": { currency: "EUR", langLabel: "German", voiceCode: "de-DE" },
+            "Slovenia": { currency: "EUR", langLabel: "Slovenian", voiceCode: "sl-SI" },
+            "Croatia": { currency: "EUR", langLabel: "Croatian", voiceCode: "hr-HR" },
+            "Italy": { currency: "EUR", langLabel: "Italian", voiceCode: "it-IT" },
+            "France": { currency: "EUR", langLabel: "French", voiceCode: "fr-FR" },
+            "Switzerland": { currency: "CHF", langLabel: "French / German / Italian", voiceCode: "fr-FR" },
+            "United States": { currency: "USD", langLabel: "English", voiceCode: "en-US" }
+        };
+
+        // Scheduled 2027 Sabbatical Route Stops for Offline Map & Context Snapping
+        const ITINERARY_STOPS = [
+            { id: "budapest", city: "Budapest", country: "Hungary", dateLabel: "Jun 3–5", startMD: 602, endMD: 605, lat: 47.4979, lon: 19.0402, zoom: 13, currency: "HUF", langLabel: "Hungarian", voiceCode: "hu-HU" },
+            { id: "vienna", city: "Vienna", country: "Austria", dateLabel: "Jun 6–8", startMD: 606, endMD: 608, lat: 48.2082, lon: 16.3738, zoom: 13, currency: "EUR", langLabel: "German", voiceCode: "de-DE" },
+            { id: "ljubljana", city: "Ljubljana", country: "Slovenia", dateLabel: "Jun 9–10", startMD: 609, endMD: 610, lat: 46.0569, lon: 14.5058, zoom: 13, currency: "EUR", langLabel: "Slovenian", voiceCode: "sl-SI" },
+            { id: "porec", city: "Poreč", country: "Croatia", dateLabel: "Jun 11–13", startMD: 611, endMD: 613, lat: 45.2272, lon: 13.5947, zoom: 13, currency: "EUR", langLabel: "Croatian", voiceCode: "hr-HR" },
+            { id: "venice", city: "Venice", country: "Italy", dateLabel: "Jun 14", startMD: 614, endMD: 614, lat: 45.4408, lon: 12.3155, zoom: 13, currency: "EUR", langLabel: "Italian", voiceCode: "it-IT" },
+            { id: "dolomites", city: "Italian Dolomites (Cortina)", country: "Italy", dateLabel: "Jun 15–18", startMD: 615, endMD: 618, lat: 46.5405, lon: 12.1357, zoom: 12, currency: "EUR", langLabel: "Italian / German", voiceCode: "it-IT" },
+            { id: "garda", city: "Lake Garda (Riva del Garda)", country: "Italy", dateLabel: "Jun 19–20", startMD: 619, endMD: 620, lat: 45.8858, lon: 10.8412, zoom: 12, currency: "EUR", langLabel: "Italian", voiceCode: "it-IT" },
+            { id: "aosta", city: "Aosta Valley", country: "Italy", dateLabel: "Jun 21–22", startMD: 621, endMD: 622, lat: 45.7349, lon: 7.3131, zoom: 12, currency: "EUR", langLabel: "Italian / French", voiceCode: "it-IT" },
+            { id: "courmayeur", city: "Courmayeur", country: "Italy", dateLabel: "Jun 23", startMD: 623, endMD: 623, lat: 45.7969, lon: 6.9689, zoom: 13, currency: "EUR", langLabel: "Italian / French", voiceCode: "it-IT" },
+            { id: "chamonix", city: "Chamonix-Mont-Blanc", country: "France", dateLabel: "Jun 24 & Jul 7", startMD: 624, endMD: 624, lat: 45.9237, lon: 6.8694, zoom: 13, currency: "EUR", langLabel: "French", voiceCode: "fr-FR" },
+            { id: "tmb", city: "Tour du Mont Blanc (Les Contamines)", country: "France", dateLabel: "Jun 25–Jul 6", startMD: 625, endMD: 707, lat: 45.8225, lon: 6.7294, zoom: 11, currency: "EUR", langLabel: "French / Italian / Swiss", voiceCode: "fr-FR" },
+            { id: "geneva", city: "Geneva", country: "Switzerland", dateLabel: "Jul 8–10", startMD: 708, endMD: 710, lat: 46.2044, lon: 6.1432, zoom: 13, currency: "CHF", langLabel: "French", voiceCode: "fr-FR" }
+        ];
+
+        const BASELINE_RATES = {
+            USD: 1.0,
+            EUR: 0.9223,
+            HUF: 340.82,
+            CHF: 0.8507
+        };
+
+        const PHRASEBOOK_DATA = {
+            emergency: [
+                { en: "I need help, please.", "fr-FR": "J'ai besoin d'aide, s'il vous plaît.", "it-IT": "Ho bisogno di aiuto, per favore.", "de-DE": "Ich brauche bitte Hilfe.", "hu-HU": "Segítségre van szükségem, kérem.", "sl-SI": "Prosim, potrebujem pomoč.", "hr-HR": "Molim vas, trebam pomoć." },
+                { en: "Where is the nearest hospital / pharmacy?", "fr-FR": "Où est l'hôpital / la pharmacie ?", "it-IT": "Dov'è l'ospedale / la farmacia?", "de-DE": "Wo ist das Krankenhaus / die Apotheke?", "hu-HU": "Hol van a kórház / gyógyszertár?", "sl-SI": "Kje je bolnišnica / lekarna?", "hr-HR": "Gdje je bolnica / ljekarna?" },
+                { en: "Please call an ambulance (112).", "fr-FR": "Appelez une ambulance (112), s'il vous plaît.", "it-IT": "Chiami un'ambulanza (112), per favore.", "de-DE": "Rufen Sie bitte einen Krankenwagen (112).", "hu-HU": "Kérem, hívjon mentőt (112).", "sl-SI": "Prosim, pokličite rešilca (112).", "hr-HR": "Molim vas, pozovite hitnu pomoć (112)." }
+            ],
+            trail: [
+                { en: "Where is the trailhead to the mountain pass?", "fr-FR": "Où est le départ du sentier vers le col ?", "it-IT": "Dov'è l'inizio del sentiero per il passo?", "de-DE": "Wo beginnt der Wanderweg zum Pass?", "hu-HU": "Hol van a túraútvonal kezdete?", "sl-SI": "Kje je začetek poti na prelaz?", "hr-HR": "Gdje je početak planinarske staze?" },
+                { en: "We have a reservation at the mountain refuge.", "fr-FR": "Nous avons une réservation au refuge.", "it-IT": "Abbiamo una prenotazione al rifugio.", "de-DE": "Wir haben eine Reservierung auf der Hütte.", "hu-HU": "Van foglalásunk a menedékházban.", "sl-SI": "Imamo rezervacijo v planinski koči.", "hr-HR": "Imamo rezervaciju u planinarskom domu." },
+                { en: "What is the weather forecast for the ridge?", "fr-FR": "Quelle est la météo prévue sur les crêtes ?", "it-IT": "Quali sono le previsioni meteo in quota?", "de-DE": "Wie ist die Wettervorhersage für den Grat?", "hu-HU": "Milyen időjárás várható a hegygerincen?", "sl-SI": "Kakšna je vremenska napoved za greben?", "hr-HR": "Kakva je vremenska prognoza za greben?" }
+            ],
+            transit: [
+                { en: "Which platform does this train leave from?", "fr-FR": "De quel quai part ce train ?", "it-IT": "Da quale binario parte questo treno?", "de-DE": "Von welchem Gleis fährt dieser Zug ab?", "hu-HU": "Melyik vágányról indul ez a vonat?", "sl-SI": "S katerega tira odpelje ta vlak?", "hr-HR": "S kojeg perona polazi ovaj vlak?" },
+                { en: "Two tickets to the city center, please.", "fr-FR": "Deux billets pour le centre-ville, s'il vous plaît.", "it-IT": "Due biglietti per il centro, per favore.", "de-DE": "Zwei Fahrkarten ins Stadtzentrum, bitte.", "hu-HU": "Két jegyet kérek a városközpontba.", "sl-SI": "Dve vozovnici za center mesta, prosim.", "hr-HR": "Dvije karte za centar grada, molim." },
+                { en: "Where is the ferry terminal / bus stop?", "fr-FR": "Où est l'embarcadère / l'arrêt de bus ?", "it-IT": "Dov'è il terminal traghetti / la fermata?", "de-DE": "Wo ist der Fährhafen / die Bushaltestelle?", "hu-HU": "Hol van a kikötő / buszmegálló?", "sl-SI": "Kje je trajektni terminal / avtobusna postaja?", "hr-HR": "Gdje je trajektna luka / autobusna stanica?" }
+            ],
+            dining: [
+                { en: "Tap water (a carafe of water), please.", "fr-FR": "Une carafe d'eau, s'il vous plaît.", "it-IT": "Una caraffa d'acqua del rubinetto, per favore.", "de-DE": "Eine Karaffe Leitungswasser, bitte.", "hu-HU": "Egy kancsó csapvizet kérek.", "sl-SI": "Vrč vode iz pipe, prosim.", "hr-HR": "Vrč obične vode, molim." },
+                { en: "Can we pay by credit card?", "fr-FR": "Pouvons-nous payer par carte bancaire ?", "it-IT": "Possiamo pagare con la carta di credito?", "de-DE": "Können wir mit Kreditkarte bezahlen?", "hu-HU": "Fizethetünk bankkártyával?", "sl-SI": "Ali lahko plačamo s kreditno kartico?", "hr-HR": "Možemo li platiti kreditnom karticom?" },
+                { en: "The check / bill, please.", "fr-FR": "L'addition, s'il vous plaît.", "it-IT": "Il conto, per favore.", "de-DE": "Die Rechnung, bitte.", "hu-HU": "A számlát kérem.", "sl-SI": "Račun, prosim.", "hr-HR": "Račun, molim." }
+            ]
+        };
+
+        const DEFAULT_ITINERARY_HTML = `
+            <h3>Phase 1: Central Europe &amp; Adriatic (Jun 2–13, 2027)</h3>
+            <ul>
+                <li><strong>Jun 2:</strong> Depart Charlotte (CLT) → Overnight transatlantic flight to Europe.</li>
+                <li><strong>Jun 3–5 (3 Nights):</strong> <strong>Budapest, Hungary</strong> (Currency: HUF). Thermal baths, Danube riverfront, Parliament.</li>
+                <li><strong>Jun 6–8 (3 Nights):</strong> <strong>Vienna, Austria</strong> (Currency: EUR). Train from Budapest Keleti → Wien Hbf.</li>
+                <li><strong>Jun 9–10 (2 Nights):</strong> <strong>Ljubljana, Slovenia</strong> (Currency: EUR). Old Town &amp; Ljubljana Castle.</li>
+                <li><strong>Jun 11–13 (3 Nights):</strong> <strong>Poreč, Croatia</strong> (Currency: EUR). Istrian coast &amp; Adriatic ferry staging.</li>
+            </ul>
+            <h3>Phase 2: Venice &amp; Northern Italy (Jun 14–23, 2027)</h3>
+            <ul>
+                <li><strong>Jun 14 (1 Night):</strong> <strong>Venice, Italy</strong> (Currency: EUR). Adriatic ferry arrival from Istria.</li>
+                <li><strong>Jun 15–18 (4 Nights):</strong> <strong>Italian Dolomites</strong> (Currency: EUR). High alpine day hikes &amp; rifugios.</li>
+                <li><strong>Jun 19–20 (2 Nights):</strong> <strong>Lake Garda, Italy</strong> (Currency: EUR). Recovery &amp; lakeside transit west.</li>
+                <li><strong>Jun 21–22 (2 Nights):</strong> <strong>Aosta Valley, Italy</strong> (Currency: EUR). Gateway to Mont Blanc massif.</li>
+                <li><strong>Jun 23 (1 Night):</strong> <strong>Courmayeur, Italy</strong> (Currency: EUR). Final gear check before Chamonix.</li>
+            </ul>
+            <h3>Phase 3: Chamonix &amp; Tour du Mont Blanc (Jun 24–Jul 7, 2027)</h3>
+            <ul>
+                <li><strong>Jun 24 (1 Night):</strong> <strong>Chamonix-Mont-Blanc, France</strong> (Currency: EUR). TMB briefing &amp; luggage drop.</li>
+                <li><strong>Jun 25–Jul 6 (12 Nights / 13 Days):</strong> <strong>Tour du Mont Blanc Trek</strong> (France → Italy → Switzerland → France). Use Gaia GPS / FarOut on trail.</li>
+                <li><strong>Jul 7 (1 Night):</strong> <strong>Chamonix, France</strong> (Currency: EUR). Post-TMB celebration &amp; rest.</li>
+            </ul>
+            <h3>Phase 4: Geneva &amp; Return Flight (Jul 8–10, 2027)</h3>
+            <ul>
+                <li><strong>Jul 8–9 (2 Nights):</strong> <strong>Geneva, Switzerland</strong> (Currency: CHF). Transfer from Chamonix; Lake Geneva.</li>
+                <li><strong>Jul 10:</strong> Depart Geneva (GVA) → Return flight to Charlotte (CLT).</li>
+            </ul>
+        `;
+
+        let mapInstance = null;
+        let activeLocationLayer = null;
+        let routeOverlayLayer = null;
+        let globalRates = { ...BASELINE_RATES };
+        let lastKnownCoords = null;
+        let detectedLocalCurrency = "EUR";
+        let activePhraseCategory = "emergency";
+        let isShowLocalEnlarged = false;
+        let isListening = false;
+
+        // -------------------------------------------------------------------
+        // 2. THEME (OLED TRUE-BLACK VS DAYLIGHT) & NAVIGATION
+        // -------------------------------------------------------------------
+        function applyThemeFromStorage() {
+            const isOled = localStorage.getItem('sabbatical_oled') === 'true';
+            document.body.classList.toggle('oled-dark', isOled);
+            const icon = document.getElementById('header-theme-icon');
+            const label = document.getElementById('header-theme-label');
+            const setBtn = document.getElementById('settings-dark-toggle');
+
+            if (icon && label) {
+                icon.className = isOled ? 'fas fa-sun text-amber-400' : 'fas fa-moon text-blue-600';
+                label.textContent = isOled ? 'Daylight' : 'OLED';
+            }
+            if (setBtn) {
+                setBtn.textContent = isOled ? 'Switch to Daylight' : 'Enable OLED';
+            }
+        }
+
+        function toggleDarkMode() {
+            const nextState = !document.body.classList.contains('oled-dark');
+            localStorage.setItem('sabbatical_oled', String(nextState));
+            applyThemeFromStorage();
+            showToast(nextState ? 'OLED True-Black Mode enabled' : 'High-Contrast Daylight Mode enabled');
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+            const targetTab = document.getElementById(`tab-${tabName}`);
+            const targetNav = document.getElementById(`nav-${tabName}`);
+            if (targetTab) targetTab.classList.add('active');
+            if (targetNav) targetNav.classList.add('active');
+
+            if (tabName === 'location' && mapInstance) {
+                setTimeout(() => mapInstance.invalidateSize(), 120);
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-msg');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2400);
+        }
+
+        // -------------------------------------------------------------------
+        // 3. DUAL CLOCKS (CHARLOTTE ET & EUROPE CET/CEST) & NETWORK STATUS
+        // -------------------------------------------------------------------
+        function updateDualClocks() {
+            try {
+                const now = new Date();
+                const cltTime = now.toLocaleTimeString('en-US', {
+                    timeZone: 'America/New_York',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                const cetTime = now.toLocaleTimeString('en-GB', {
+                    timeZone: 'Europe/Paris',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                const cltEl = document.getElementById('clock-clt');
+                const cetEl = document.getElementById('clock-cet');
+                if (cltEl) cltEl.textContent = cltTime;
+                if (cetEl) cetEl.textContent = cetTime;
+            } catch (e) {
+                // Fallback if timeZone API is restricted
+            }
+        }
+        setInterval(updateDualClocks, 1000);
+
+        function updateNetworkBanner() {
+            const banner = document.getElementById('network-banner');
+            if (!banner) return;
+            if (navigator.onLine) {
+                banner.classList.add('hidden');
+            } else {
+                banner.classList.remove('hidden');
+            }
+        }
+
+        window.addEventListener('online', () => {
+            updateNetworkBanner();
+            showToast('Back online — syncing live GPS & rates');
+            syncAllData(false);
+        });
+
+        window.addEventListener('offline', () => {
+            updateNetworkBanner();
+            showToast('Offline — snapped to expected itinerary stop');
+            snapMapToAppropriateLocation(false);
+        });
+
+        // -------------------------------------------------------------------
+        // 4. ITINERARY DATE MATCHING & OFFLINE-CACHED LEAFLET MAP
+        // -------------------------------------------------------------------
+        function getExpectedItineraryStop(dateObj = new Date()) {
+            const month = dateObj.getMonth() + 1;
+            const day = dateObj.getDate();
+            const md = month * 100 + day;
+
+            for (const stop of ITINERARY_STOPS) {
+                if (md >= stop.startMD && md <= stop.endMD) {
+                    return stop;
+                }
+            }
+            // Before trip departure (or outside window), default to first European stop: Budapest
+            return ITINERARY_STOPS[0];
+        }
+
+        function createOfflineGridDataURL(coords, zoom) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, 256, 256);
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(0, 0, 256, 256);
+            ctx.beginPath();
+            ctx.moveTo(128, 0);
+            ctx.lineTo(128, 256);
+            ctx.moveTo(0, 128);
+            ctx.lineTo(256, 128);
+            ctx.stroke();
+            ctx.fillStyle = '#64748b';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillText('OFFLINE VECTOR ROUTE', 14, 24);
+            ctx.font = '10px monospace';
+            ctx.fillText(`z:${zoom} x:${coords.x} y:${coords.y}`, 14, 40);
+            return canvas.toDataURL('image/png');
+        }
+
+        function createOfflineCachedTileLayer() {
+            const OfflineLayer = L.TileLayer.extend({
+                createTile: function (coords, done) {
+                    const tile = document.createElement('img');
+                    tile.setAttribute('role', 'presentation');
+                    const url = this.getTileUrl(coords);
+
+                    if (!('caches' in window)) {
+                        tile.src = url;
+                        tile.onload = () => done(null, tile);
+                        tile.onerror = () => {
+                            tile.src = createOfflineGridDataURL(coords, coords.z);
+                            done(null, tile);
+                        };
+                        return tile;
+                    }
+
+                    caches.open('sabbatical-map-tiles-v1')
+                        .then(cache => cache.match(url))
+                        .then(cachedResp => {
+                            if (cachedResp) {
+                                return cachedResp.blob().then(blob => {
+                                    tile.src = URL.createObjectURL(blob);
+                                    done(null, tile);
+                                });
+                            }
+                            if (navigator.onLine) {
+                                fetch(url, { mode: 'cors' })
+                                    .then(netResp => {
+                                        if (netResp && netResp.ok) {
+                                            const clone = netResp.clone();
+                                            caches.open('sabbatical-map-tiles-v1').then(c => c.put(url, clone)).catch(() => {});
+                                            return netResp.blob().then(blob => {
+                                                tile.src = URL.createObjectURL(blob);
+                                                done(null, tile);
+                                            });
+                                        }
+                                        tile.src = createOfflineGridDataURL(coords, coords.z);
+                                        done(null, tile);
+                                    })
+                                    .catch(() => {
+                                        tile.src = createOfflineGridDataURL(coords, coords.z);
+                                        done(null, tile);
+                                    });
+                            } else {
+                                tile.src = createOfflineGridDataURL(coords, coords.z);
+                                done(null, tile);
+                            }
+                        })
+                        .catch(() => {
+                            tile.src = createOfflineGridDataURL(coords, coords.z);
+                            done(null, tile);
+                        });
+
+                    return tile;
+                }
+            });
+            return new OfflineLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 17,
+                attribution: '&copy; OpenStreetMap'
+            });
+        }
+
+        function ensureMapInitialized(lat, lon, zoom = 13) {
+            if (typeof L === 'undefined') return;
+            if (!mapInstance) {
+                mapInstance = L.map('map').setView([lat, lon], zoom);
+                createOfflineCachedTileLayer().addTo(mapInstance);
+                routeOverlayLayer = L.layerGroup().addTo(mapInstance);
+                activeLocationLayer = L.layerGroup().addTo(mapInstance);
+                renderItineraryRouteOverlay(null);
+            }
+        }
+
+        function renderItineraryRouteOverlay(activeStopId) {
+            if (!mapInstance || !routeOverlayLayer) return;
+            routeOverlayLayer.clearLayers();
+
+            const latLngs = ITINERARY_STOPS.map(s => [s.lat, s.lon]);
+            L.polyline(latLngs, {
+                color: '#3b82f6',
+                weight: 3,
+                opacity: 0.75,
+                dashArray: '6, 6'
+            }).addTo(routeOverlayLayer);
+
+            ITINERARY_STOPS.forEach(stop => {
+                const isSelected = stop.id === activeStopId;
+                const circle = L.circleMarker([stop.lat, stop.lon], {
+                    radius: isSelected ? 8 : 5,
+                    color: '#ffffff',
+                    weight: 2,
+                    fillColor: isSelected ? '#f59e0b' : '#2563eb',
+                    fillOpacity: 0.95
+                });
+                circle.bindPopup(`<strong>${stop.city}, ${stop.country}</strong><br><span style="font-size:11px;">${stop.dateLabel} • ${stop.currency}</span>`);
+                circle.addTo(routeOverlayLayer);
+            });
+        }
+
+        function renderActiveLocationPin(lat, lon, zoom, popupHtml, mode) {
+            ensureMapInitialized(lat, lon, zoom);
+            if (!mapInstance || !activeLocationLayer) return;
+
+            activeLocationLayer.clearLayers();
+            mapInstance.setView([lat, lon], zoom);
+
+            const ringColor = mode === 'live' ? '#10b981' : '#f59e0b';
+            L.circle([lat, lon], {
+                radius: mode === 'live' ? 180 : 450,
+                color: ringColor,
+                fillColor: ringColor,
+                fillOpacity: 0.16,
+                weight: 2
+            }).addTo(activeLocationLayer);
+
+            const marker = L.marker([lat, lon]).addTo(activeLocationLayer);
+            if (popupHtml) {
+                marker.bindPopup(popupHtml).openPopup();
+            }
+        }
+
+        function setMapSnapBadge(mode, text) {
+            const badge = document.getElementById('map-snap-badge');
+            if (!badge) return;
+            if (mode === 'live') {
+                badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-400';
+                badge.innerHTML = `<i class="fas fa-location-arrow mr-1"></i>${text}`;
+            } else {
+                badge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-800 dark:text-amber-300';
+                badge.innerHTML = `<i class="fas fa-route mr-1"></i>${text}`;
+            }
+        }
+
+        function applyExpectedItineraryLocation(stop, badgePrefix, showNotice = false) {
+            lastKnownCoords = { lat: stop.lat, lon: stop.lon };
+            detectedLocalCurrency = stop.currency;
+            renderItineraryRouteOverlay(stop.id);
+            renderActiveLocationPin(
+                stop.lat,
+                stop.lon,
+                stop.zoom,
+                `<strong>${stop.city}, ${stop.country}</strong><br><span style="font-size:11px;">${stop.dateLabel} • Expected Itinerary Stop</span>`,
+                'itinerary'
+            );
+            setMapSnapBadge('itinerary', `${badgePrefix}: ${stop.city} (${stop.dateLabel})`);
+            applyContextToUI(stop.city, stop.country, stop.langLabel, stop.currency, stop.voiceCode, !navigator.onLine);
+            if (showNotice) {
+                showToast(`Snapped to ${stop.city} (${stop.dateLabel})`);
+            }
+        }
+
+        function snapMapToAppropriateLocation(manual = false) {
+            const sel = document.getElementById('map-stop-select');
+            const selectedVal = sel ? sel.value : 'auto';
+
+            if (selectedVal !== 'auto') {
+                const chosen = ITINERARY_STOPS.find(s => s.id === selectedVal) || getExpectedItineraryStop(new Date());
+                applyExpectedItineraryLocation(chosen, 'Itinerary Stop', manual);
+                if (navigator.onLine) {
+                    fetchWeatherForCoords(chosen.lat, chosen.lon, `${chosen.city}, ${chosen.country}`, false);
+                }
+                return;
+            }
+
+            if (navigator.onLine) {
+                refreshGPSAndWeather(manual);
+            } else {
+                const expected = getExpectedItineraryStop(new Date());
+                applyExpectedItineraryLocation(expected, 'Offline Itinerary', manual);
+                loadCachedWeather();
+            }
+        }
+
+        function onMapStopSelectChange() {
+            snapMapToAppropriateLocation(true);
+        }
+
+        function lon2tile(lon, zoom) {
+            return Math.floor(((lon + 180) / 360) * Math.pow(2, zoom));
+        }
+
+        function lat2tile(lat, zoom) {
+            return Math.floor(
+                ((1 - Math.log(Math.tan((lat * Math.PI) / 180) + 1 / Math.cos((lat * Math.PI) / 180)) / Math.PI) / 2) *
+                Math.pow(2, zoom)
+            );
+        }
+
+        async function precacheItineraryMapTiles() {
+            if (!navigator.onLine) {
+                showToast('Connect to Wi-Fi or cellular data first to cache map tiles');
+                return;
+            }
+            if (!('caches' in window)) {
+                showToast('CacheStorage unavailable in this browser');
+                return;
+            }
+            showToast('Caching offline map tiles for all 12 route stops...');
+            const tileUrls = new Set();
+            const zooms = [11, 13];
+
+            ITINERARY_STOPS.forEach(stop => {
+                zooms.forEach(z => {
+                    const cx = lon2tile(stop.lon, z);
+                    const cy = lat2tile(stop.lat, z);
+                    for (let dx = -1; dx <= 1; dx++) {
+                        for (let dy = -1; dy <= 1; dy++) {
+                            tileUrls.add(`https://tile.openstreetmap.org/${z}/${cx + dx}/${cy + dy}.png`);
+                        }
+                    }
+                });
+            });
+
+            try {
+                const cache = await caches.open('sabbatical-map-tiles-v1');
+                let savedCount = 0;
+                const urlList = Array.from(tileUrls);
+                for (let i = 0; i < urlList.length; i += 8) {
+                    const batch = urlList.slice(i, i + 8);
+                    await Promise.all(
+                        batch.map(async u => {
+                            try {
+                                const existing = await cache.match(u);
+                                if (existing) {
+                                    savedCount++;
+                                    return;
+                                }
+                                const resp = await fetch(u, { mode: 'cors' });
+                                if (resp && resp.ok) {
+                                    await cache.put(u, resp);
+                                    savedCount++;
+                                }
+                            } catch (e) {
+                                // Skip individual tile errors
+                            }
+                        })
+                    );
+                }
+                localStorage.setItem('sabbatical_tiles_cached', String(savedCount));
+                updateCacheSummaryUI();
+                showToast(`Cached ${savedCount} offline map tiles across Europe`);
+            } catch (err) {
+                showToast('Map tile caching interrupted');
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // 5. OFFLINE POI LAUNCHER (NATIVE geo: MAP URI)
+        // -------------------------------------------------------------------
+        function openNativePOI(query) {
+            const expected = getExpectedItineraryStop(new Date());
+            const coords = lastKnownCoords || { lat: expected.lat, lon: expected.lon };
+            const encoded = encodeURIComponent(query);
+            window.location.href = `geo:${coords.lat},${coords.lon}?q=${encoded}`;
+        }
+
+        // -------------------------------------------------------------------
+        // 6. MERGED ANY-TO-ANY ITINERARY CURRENCY CONVERTER
+        // -------------------------------------------------------------------
+        function getCrossRate(fromCode, toCode) {
+            const fromPerUsd = globalRates[fromCode] || BASELINE_RATES[fromCode] || 1;
+            const toPerUsd = globalRates[toCode] || BASELINE_RATES[toCode] || 1;
+            return toPerUsd / fromPerUsd;
+        }
+
+        function formatCurrencyNumber(value, currencyCode) {
+            if (!isFinite(value)) return '';
+            return currencyCode === 'HUF' ? value.toFixed(0) : value.toFixed(2);
+        }
+
+        function updateCrossRateBanner() {
+            const fromCode = document.getElementById('currency-from').value;
+            const toCode = document.getElementById('currency-to').value;
+            const rate = getCrossRate(fromCode, toCode);
+            const decimals = toCode === 'HUF' ? 2 : 4;
+            const banner = document.getElementById('cross-rate-banner');
+            if (banner) {
+                banner.textContent = `1 ${fromCode} = ${rate.toFixed(decimals)} ${toCode}`;
+            }
+        }
+
+        function onCurrencySelectChange() {
+            updateCrossRateBanner();
+            convertFromToTo();
+        }
+
+        function convertFromToTo() {
+            const fromCode = document.getElementById('currency-from').value;
+            const toCode = document.getElementById('currency-to').value;
+            const fromInput = document.getElementById('amount-from');
+            const toInput = document.getElementById('amount-to');
+            const raw = parseFloat(fromInput.value);
+
+            if (isNaN(raw)) {
+                toInput.value = '';
+                return;
+            }
+            const converted = raw * getCrossRate(fromCode, toCode);
+            toInput.value = formatCurrencyNumber(converted, toCode);
+        }
+
+        function convertToToFrom() {
+            const fromCode = document.getElementById('currency-from').value;
+            const toCode = document.getElementById('currency-to').value;
+            const fromInput = document.getElementById('amount-from');
+            const toInput = document.getElementById('amount-to');
+            const raw = parseFloat(toInput.value);
+
+            if (isNaN(raw)) {
+                fromInput.value = '';
+                return;
+            }
+            const converted = raw * getCrossRate(toCode, fromCode);
+            fromInput.value = formatCurrencyNumber(converted, fromCode);
+        }
+
+        function swapCurrencies() {
+            const fromSel = document.getElementById('currency-from');
+            const toSel = document.getElementById('currency-to');
+            const temp = fromSel.value;
+            fromSel.value = toSel.value;
+            toSel.value = temp;
+            onCurrencySelectChange();
+        }
+
+        function applyPresetAmount(amount) {
+            const fromInput = document.getElementById('amount-from');
+            fromInput.value = String(amount);
+            convertFromToTo();
+        }
+
+        function updateBriefingCurrencyDisplay() {
+            const briefRateEl = document.getElementById('brief-rate');
+            if (!briefRateEl) return;
+            const target = detectedLocalCurrency === 'USD' ? 'EUR' : detectedLocalCurrency;
+            const rate = getCrossRate('USD', target);
+            const fmt = target === 'HUF' ? rate.toFixed(0) : rate.toFixed(2);
+            briefRateEl.textContent = `1 USD = ${fmt} ${target}`;
+        }
+
+        function fetchExchangeRates(manual = false) {
+            if (!navigator.onLine) {
+                loadCachedExchangeRates();
+                if (manual) showToast('Offline — using cached exchange rates');
+                return;
+            }
+            fetch('https://open.er-api.com/v6/latest/USD')
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.rates) {
+                        ['USD', 'EUR', 'HUF', 'CHF'].forEach(code => {
+                            if (typeof data.rates[code] === 'number') {
+                                globalRates[code] = data.rates[code];
+                            }
+                        });
+                        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        localStorage.setItem('sabbatical_rates', JSON.stringify(globalRates));
+                        localStorage.setItem('sabbatical_rates_time', nowStr);
+                        document.getElementById('rate-timestamp').textContent = `Live • ${nowStr}`;
+                        updateCrossRateBanner();
+                        convertFromToTo();
+                        updateBriefingCurrencyDisplay();
+                        updateCacheSummaryUI();
+                        if (manual) showToast('Live exchange rates updated');
+                    }
+                })
+                .catch(() => {
+                    loadCachedExchangeRates();
+                    if (manual) showToast('Using cached exchange rates');
+                });
+        }
+
+        function loadCachedExchangeRates() {
+            const saved = JSON.parse(localStorage.getItem('sabbatical_rates') || 'null');
+            const savedTime = localStorage.getItem('sabbatical_rates_time');
+            if (saved) {
+                globalRates = { ...BASELINE_RATES, ...saved };
+                document.getElementById('rate-timestamp').textContent = savedTime ? `Cached • ${savedTime}` : 'Cached baseline';
+            } else {
+                globalRates = { ...BASELINE_RATES };
+                document.getElementById('rate-timestamp').textContent = 'Baseline pre-seeded';
+            }
+            updateCrossRateBanner();
+            convertFromToTo();
+            updateBriefingCurrencyDisplay();
+        }
+
+        // -------------------------------------------------------------------
+        // 7. ALPINE UNIT CONVERTER (MILES/KM, FEET/METERS, °F/°C)
+        // -------------------------------------------------------------------
+        function convertUnit(source) {
+            if (source === 'mi' || source === 'km') {
+                const miEl = document.getElementById('unit-mi');
+                const kmEl = document.getElementById('unit-km');
+                if (source === 'mi') {
+                    const v = parseFloat(miEl.value);
+                    kmEl.value = isNaN(v) ? '' : (v * 1.60934).toFixed(2);
+                } else {
+                    const v = parseFloat(kmEl.value);
+                    miEl.value = isNaN(v) ? '' : (v * 0.621371).toFixed(2);
+                }
+            } else if (source === 'ft' || source === 'm') {
+                const ftEl = document.getElementById('unit-ft');
+                const mEl = document.getElementById('unit-m');
+                if (source === 'ft') {
+                    const v = parseFloat(ftEl.value);
+                    mEl.value = isNaN(v) ? '' : (v * 0.3048).toFixed(1);
+                } else {
+                    const v = parseFloat(mEl.value);
+                    ftEl.value = isNaN(v) ? '' : (v * 3.28084).toFixed(0);
+                }
+            } else if (source === 'f' || source === 'c') {
+                const fEl = document.getElementById('unit-f');
+                const cEl = document.getElementById('unit-c');
+                if (source === 'f') {
+                    const v = parseFloat(fEl.value);
+                    cEl.value = isNaN(v) ? '' : (((v - 32) * 5) / 9).toFixed(1);
+                } else {
+                    const v = parseFloat(cEl.value);
+                    fEl.value = isNaN(v) ? '' : ((v * 9) / 5 + 32).toFixed(1);
+                }
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // 8. ON-DEVICE VOICE TRANSLATOR, GEMINI API & OFFLINE PHRASEBOOK
+        // -------------------------------------------------------------------
+        const VOICE_LANG_NAMES = {
+            "en-US": "English",
+            "fr-FR": "French",
+            "it-IT": "Italian",
+            "de-DE": "German",
+            "hu-HU": "Hungarian",
+            "sl-SI": "Slovenian",
+            "hr-HR": "Croatian"
+        };
+
+        async function fetchWithBackoff(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok || (response.status !== 429 && response.status < 500)) {
+                        return response;
+                    }
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                }
+                if (attempt < maxRetries) {
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+            throw new Error('Translation request throttled');
+        }
+
+        async function translateVoiceText(autoSpeak = false) {
+            const sourceBox = document.getElementById('voice-transcript-box');
+            const translatedBox = document.getElementById('voice-translated-box');
+            const statusLabel = document.getElementById('translation-status-label');
+            const translateBtn = document.getElementById('btn-gemini-translate');
+            const translateBtnText = document.getElementById('translate-btn-text');
+
+            const textToTranslate = (sourceBox ? sourceBox.value : '').trim();
+            if (!textToTranslate) {
+                showToast('Speak or type a phrase to translate first');
+                return;
+            }
+
+            const srcCode = document.getElementById('voice-source-lang').value;
+            const tgtCode = document.getElementById('voice-target-lang').value;
+            const srcName = VOICE_LANG_NAMES[srcCode] || 'English';
+            const tgtName = VOICE_LANG_NAMES[tgtCode] || 'French';
+
+            if (srcCode === tgtCode) {
+                translatedBox.value = textToTranslate;
+                if (autoSpeak) speakTranslatedBox();
+                return;
+            }
+
+            if (!navigator.onLine) {
+                showToast('Offline — use Phrasebook below or Google Translate app');
+                return;
+            }
+
+            const apiKey = (localStorage.getItem('sabbatical_gemini_key') || '').trim();
+            if (!apiKey) {
+                showToast('Add your Gemini API key in Settings to translate');
+                if (statusLabel) {
+                    statusLabel.innerHTML = '<i class="fas fa-key mr-1 text-amber-500"></i>Add Gemini API Key in Settings';
+                }
+                return;
+            }
+
+            try {
+                if (translateBtn) translateBtn.disabled = true;
+                if (translateBtnText) translateBtnText.textContent = 'Translating...';
+                if (statusLabel) {
+                    statusLabel.innerHTML = `<i class="fas fa-spinner fa-spin mr-1"></i>Translating to ${tgtName}...`;
+                }
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ parts: [{ text: textToTranslate }] }],
+                    systemInstruction: {
+                        parts: [{
+                            text: `You are a concise, accurate travel translator. Translate the user's text from ${srcName} into natural, polite ${tgtName}. Output ONLY the translated text without quotation marks, commentary, or pronunciation guides.`
+                        }]
+                    }
+                };
+
+                const response = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const translatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+
+                if (translatedText) {
+                    translatedBox.value = translatedText;
+                    if (statusLabel) {
+                        statusLabel.innerHTML = `<i class="fas fa-check-circle mr-1"></i>Translated (${srcName} → ${tgtName})`;
+                    }
+                    if (autoSpeak) {
+                        speakPhrase(translatedText, tgtCode);
+                    } else {
+                        showToast(`Translated to ${tgtName}`);
+                    }
+                } else {
+                    const errMsg = result?.error?.message || 'Unexpected Gemini API response';
+                    if (statusLabel) {
+                        statusLabel.innerHTML = '<i class="fas fa-exclamation-triangle mr-1 text-red-500"></i>Translation failed';
+                    }
+                    showToast(errMsg.slice(0, 60));
+                }
+            } catch (err) {
+                if (statusLabel) {
+                    statusLabel.innerHTML = '<i class="fas fa-exclamation-triangle mr-1 text-red-500"></i>Network error';
+                }
+                showToast('Translation unavailable — use Offline Phrasebook');
+            } finally {
+                if (translateBtn) translateBtn.disabled = false;
+                if (translateBtnText) translateBtnText.textContent = 'Translate';
+            }
+        }
+
+        function updateVoiceDirectionUI() {
+            const src = document.getElementById('voice-source-lang').value;
+            const tgt = document.getElementById('voice-target-lang').value;
+            const notice = document.getElementById('voice-pack-notice');
+            if (!notice) return;
+            const noOfflinePack = ['sl-SI', 'hr-HR'];
+            if (noOfflinePack.includes(src) || noOfflinePack.includes(tgt)) {
+                notice.classList.remove('hidden');
+            } else {
+                notice.classList.add('hidden');
+            }
+        }
+
+        function swapVoiceDirection() {
+            const srcSel = document.getElementById('voice-source-lang');
+            const tgtSel = document.getElementById('voice-target-lang');
+            const srcBox = document.getElementById('voice-transcript-box');
+            const tgtBox = document.getElementById('voice-translated-box');
+
+            const tempLang = srcSel.value;
+            srcSel.value = tgtSel.value;
+            tgtSel.value = tempLang;
+
+            if (tgtBox && tgtBox.value.trim() !== '') {
+                const tempText = srcBox.value;
+                srcBox.value = tgtBox.value;
+                tgtBox.value = tempText;
+            }
+            updateVoiceDirectionUI();
+        }
+
+        function startSpeechRecognition() {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+                showToast('Speech recognition unavailable — type below or use Google Translate');
+                return;
+            }
+            if (isListening) return;
+
+            try {
+                const recognition = new SpeechRec();
+                const srcLang = document.getElementById('voice-source-lang').value;
+                recognition.lang = srcLang;
+                recognition.interimResults = false;
+                recognition.maxAlternatives = 1;
+                if ('processLocally' in recognition) {
+                    recognition.processLocally = true;
+                }
+
+                const btn = document.getElementById('btn-mic-listen');
+                const btnText = document.getElementById('mic-btn-text');
+
+                recognition.onstart = () => {
+                    isListening = true;
+                    btn.classList.replace('bg-blue-600', 'bg-red-600');
+                    btnText.textContent = 'Listening...';
+                };
+
+                recognition.onresult = event => {
+                    const transcript = event.results[0][0].transcript;
+                    document.getElementById('voice-transcript-box').value = transcript;
+                    if (navigator.onLine && (localStorage.getItem('sabbatical_gemini_key') || '').trim()) {
+                        translateVoiceText(true);
+                    } else {
+                        showToast('Speech captured');
+                    }
+                };
+
+                recognition.onerror = () => {
+                    showToast('Mic unavailable offline — use Phrasebook or Google Translate app');
+                };
+
+                recognition.onend = () => {
+                    isListening = false;
+                    btn.classList.replace('bg-red-600', 'bg-blue-600');
+                    btnText.textContent = 'Speak';
+                };
+
+                recognition.start();
+            } catch (err) {
+                showToast('Could not start microphone');
+            }
+        }
+
+        function speakSourceBox() {
+            const text = document.getElementById('voice-transcript-box').value.trim();
+            if (!text) {
+                showToast('Type or speak a phrase first');
+                return;
+            }
+            const sourceLang = document.getElementById('voice-source-lang').value;
+            speakPhrase(text, sourceLang);
+        }
+
+        function speakTranslatedBox() {
+            const translatedEl = document.getElementById('voice-translated-box');
+            const sourceEl = document.getElementById('voice-transcript-box');
+            const text = (translatedEl && translatedEl.value.trim()) ? translatedEl.value.trim() : sourceEl.value.trim();
+            if (!text) {
+                showToast('Translate or select a phrase first');
+                return;
+            }
+            const targetLang = document.getElementById('voice-target-lang').value;
+            speakPhrase(text, targetLang);
+        }
+
+        function speakPhrase(text, langCode) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Text-to-speech not supported on this browser');
+                return;
+            }
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = langCode;
+                utterance.rate = 0.95;
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                showToast('Audio playback unavailable');
+            }
+        }
+
+        function clearVoiceBox() {
+            document.getElementById('voice-transcript-box').value = '';
+            const translatedBox = document.getElementById('voice-translated-box');
+            if (translatedBox) translatedBox.value = '';
+        }
+
+        function toggleShowLocalSize() {
+            isShowLocalEnlarged = !isShowLocalEnlarged;
+            const srcBox = document.getElementById('voice-transcript-box');
+            const tgtBox = document.getElementById('voice-translated-box');
+            const container = document.getElementById('phrasebook-container');
+            if (srcBox) srcBox.classList.toggle('show-local-text', isShowLocalEnlarged);
+            if (tgtBox) tgtBox.classList.toggle('show-local-text', isShowLocalEnlarged);
+            if (container) {
+                container.querySelectorAll('.local-phrase-line').forEach(el => {
+                    el.classList.toggle('show-local-text', isShowLocalEnlarged);
+                });
+            }
+            showToast(isShowLocalEnlarged ? 'Large Show-Local Text ON' : 'Standard Text Size');
+        }
+
+        function setPhraseCategory(category) {
+            activePhraseCategory = category;
+            document.querySelectorAll('.phrase-cat-btn').forEach(btn => {
+                btn.className = 'phrase-cat-btn theme-subcard border px-3 py-1.5 rounded-lg text-xs font-extrabold shrink-0';
+            });
+            const activeBtn = document.getElementById(`cat-btn-${category}`);
+            if (activeBtn) {
+                activeBtn.className = 'phrase-cat-btn bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold shrink-0';
+            }
+            renderPhrasebook();
+        }
+
+        function renderPhrasebook() {
+            const container = document.getElementById('phrasebook-container');
+            const langSel = document.getElementById('phrasebook-lang');
+            if (!container || !langSel) return;
+
+            const langCode = langSel.value;
+            const items = PHRASEBOOK_DATA[activePhraseCategory] || [];
+
+            container.innerHTML = '';
+            items.forEach(item => {
+                const localText = item[langCode] || item['fr-FR'];
+                const card = document.createElement('div');
+                card.className = 'theme-subcard border p-3 rounded-xl flex items-center justify-between gap-3 cursor-pointer active:opacity-80';
+                card.onclick = () => {
+                    document.getElementById('voice-transcript-box').value = item.en;
+                    const tgtBox = document.getElementById('voice-translated-box');
+                    if (tgtBox) tgtBox.value = localText;
+                    speakPhrase(localText, langCode);
+                };
+
+                const textWrap = document.createElement('div');
+                const enP = document.createElement('p');
+                enP.className = 'text-xs font-bold theme-muted mb-0.5';
+                enP.textContent = item.en;
+
+                const locP = document.createElement('p');
+                locP.className = 'local-phrase-line text-sm font-extrabold' + (isShowLocalEnlarged ? ' show-local-text' : '');
+                locP.textContent = localText;
+
+                textWrap.appendChild(enP);
+                textWrap.appendChild(locP);
+
+                const iconBtn = document.createElement('span');
+                iconBtn.className = 'bg-blue-600/15 text-blue-600 dark:text-blue-400 w-9 h-9 rounded-lg flex items-center justify-center shrink-0';
+                iconBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+
+                card.appendChild(textWrap);
+                card.appendChild(iconBtn);
+                container.appendChild(card);
+            });
+        }
+
+        // -------------------------------------------------------------------
+        // 9. GPS, REVERSE GEOCODING & OPEN-METEO WEATHER CACHE
+        // -------------------------------------------------------------------
+        function refreshGPSAndWeather(manual = false) {
+            if (!navigator.onLine) {
+                const expectedStop = getExpectedItineraryStop(new Date());
+                applyExpectedItineraryLocation(expectedStop, 'Offline Itinerary', manual);
+                loadCachedWeather();
+                return;
+            }
+
+            if (!navigator.geolocation) {
+                const expectedStop = getExpectedItineraryStop(new Date());
+                applyExpectedItineraryLocation(expectedStop, 'Itinerary Fallback', manual);
+                loadCachedWeather();
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                pos => {
+                    const lat = pos.coords.latitude;
+                    const lon = pos.coords.longitude;
+                    lastKnownCoords = { lat, lon };
+                    localStorage.setItem('sabbatical_coords', JSON.stringify(lastKnownCoords));
+
+                    renderItineraryRouteOverlay(null);
+                    renderActiveLocationPin(
+                        lat,
+                        lon,
+                        14,
+                        '<strong>Live GPS Location</strong><br><span style="font-size:11px;">Online tracking active</span>',
+                        'live'
+                    );
+                    setMapSnapBadge('live', 'Live GPS Location (Online)');
+
+                    fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
+                        .then(res => res.json())
+                        .then(geo => {
+                            const addr = geo.address || {};
+                            const country = addr.country || 'Unknown';
+                            const city = addr.city || addr.town || addr.village || addr.county || 'Current Location';
+                            const meta = COUNTRY_META[country] || { currency: 'EUR', langLabel: 'Local Language', voiceCode: 'fr-FR' };
+
+                            detectedLocalCurrency = meta.currency;
+                            localStorage.setItem('sabbatical_context', JSON.stringify({
+                                city,
+                                country,
+                                currency: meta.currency,
+                                langLabel: meta.langLabel,
+                                voiceCode: meta.voiceCode
+                            }));
+
+                            setMapSnapBadge('live', `Live GPS: ${city}, ${country}`);
+                            applyContextToUI(city, country, meta.langLabel, meta.currency, meta.voiceCode, false);
+                            fetchWeatherForCoords(lat, lon, `${city}, ${country}`, manual);
+                        })
+                        .catch(() => {
+                            fetchWeatherForCoords(lat, lon, 'Live GPS Coordinates', manual);
+                        });
+                },
+                () => {
+                    const expectedStop = getExpectedItineraryStop(new Date());
+                    applyExpectedItineraryLocation(expectedStop, 'Expected Itinerary (GPS Off)', false);
+                    fetchWeatherForCoords(expectedStop.lat, expectedStop.lon, `${expectedStop.city}, ${expectedStop.country}`, manual);
+                    if (manual) showToast('GPS blocked — snapped to expected itinerary stop');
+                },
+                { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+            );
+        }
+
+        function applyContextToUI(city, country, langLabel, currencyCode, voiceCode, isOffline) {
+            const locEl = document.getElementById('brief-location');
+            const langEl = document.getElementById('brief-lang');
+            if (locEl) locEl.textContent = isOffline ? `${city}, ${country} (Cached)` : `${city}, ${country}`;
+            if (langEl) langEl.textContent = langLabel;
+
+            const toSel = document.getElementById('currency-to');
+            if (toSel && ['USD', 'EUR', 'HUF', 'CHF'].includes(currencyCode) && currencyCode !== 'USD') {
+                toSel.value = currencyCode;
+                onCurrencySelectChange();
+            }
+
+            const pbSel = document.getElementById('phrasebook-lang');
+            const vtSel = document.getElementById('voice-target-lang');
+            if (pbSel && voiceCode && voiceCode !== 'en-US') {
+                pbSel.value = voiceCode;
+                renderPhrasebook();
+            }
+            if (vtSel && voiceCode && voiceCode !== 'en-US') {
+                vtSel.value = voiceCode;
+                updateVoiceDirectionUI();
+            }
+
+            updateBriefingCurrencyDisplay();
+            updateCacheSummaryUI();
+        }
+
+        function fetchWeatherForCoords(lat, lon, label, manual = false) {
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`;
+            fetch(url)
+                .then(res => res.json())
+                .then(data => {
+                    if (!data || !data.current || !data.daily) return;
+                    const precipArr = data.daily.precipitation_probability_max || [];
+                    const windArr = data.daily.wind_speed_10m_max || [];
+                    const payload = {
+                        loc: label,
+                        current: Math.round(data.current.temperature_2m),
+                        windCurrent: typeof data.current.wind_speed_10m === 'number' ? Math.round(data.current.wind_speed_10m) : '--',
+                        d0H: Math.round(data.daily.temperature_2m_max[0]),
+                        d0L: Math.round(data.daily.temperature_2m_min[0]),
+                        d0P: precipArr[0] != null ? Math.round(precipArr[0]) : '--',
+                        d0W: windArr[0] != null ? Math.round(windArr[0]) : '--',
+                        d1H: Math.round(data.daily.temperature_2m_max[1]),
+                        d1L: Math.round(data.daily.temperature_2m_min[1]),
+                        d1P: precipArr[1] != null ? Math.round(precipArr[1]) : '--',
+                        d1W: windArr[1] != null ? Math.round(windArr[1]) : '--',
+                        d2H: Math.round(data.daily.temperature_2m_max[2]),
+                        d2L: Math.round(data.daily.temperature_2m_min[2]),
+                        d2P: precipArr[2] != null ? Math.round(precipArr[2]) : '--',
+                        d2W: windArr[2] != null ? Math.round(windArr[2]) : '--',
+                        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    };
+                    localStorage.setItem('sabbatical_weather', JSON.stringify(payload));
+                    applyWeatherToUI(payload, false);
+                    updateCacheSummaryUI();
+                    if (manual) showToast('Weather forecast updated');
+                })
+                .catch(() => loadCachedWeather());
+        }
+
+        function applyWeatherToUI(w, isCached) {
+            const windCur = w.windCurrent != null ? w.windCurrent : '--';
+            const d0P = w.d0P != null ? w.d0P : '--';
+            const d0W = w.d0W != null ? w.d0W : '--';
+            const d1P = w.d1P != null ? w.d1P : '--';
+            const d1W = w.d1W != null ? w.d1W : '--';
+            const d2P = w.d2P != null ? w.d2P : '--';
+            const d2W = w.d2W != null ? w.d2W : '--';
+
+            document.getElementById('weather-location').textContent = isCached ? `${w.loc} (Cached)` : w.loc;
+            document.getElementById('weather-current').textContent = `${w.current}°F`;
+            document.getElementById('weather-current-wind').textContent = `Wind: ${windCur} mph`;
+            document.getElementById('weather-timestamp').textContent = isCached ? `Offline • Last updated ${w.time}` : `Live • Updated ${w.time}`;
+
+            document.getElementById('weather-day0').textContent = `H: ${w.d0H}° L: ${w.d0L}°`;
+            document.getElementById('weather-day0-meta').innerHTML = `<i class="fas fa-tint mr-0.5"></i>${d0P}% • ${d0W} mph`;
+
+            document.getElementById('weather-day1').textContent = `H: ${w.d1H}° L: ${w.d1L}°`;
+            document.getElementById('weather-day1-meta').innerHTML = `<i class="fas fa-tint mr-0.5"></i>${d1P}% • ${d1W} mph`;
+
+            document.getElementById('weather-day2').textContent = `H: ${w.d2H}° L: ${w.d2L}°`;
+            document.getElementById('weather-day2-meta').innerHTML = `<i class="fas fa-tint mr-0.5"></i>${d2P}% • ${d2W} mph`;
+
+            document.getElementById('brief-temp').textContent = `${w.current}°`;
+            document.getElementById('brief-highlow').textContent = `H: ${w.d0H}° L: ${w.d0L}° • ${d0P}%`;
+            document.getElementById('brief-weather-city').textContent = w.loc;
+        }
+
+        function loadCachedWeather() {
+            const cached = JSON.parse(localStorage.getItem('sabbatical_weather') || 'null');
+            if (cached) {
+                applyWeatherToUI(cached, true);
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // 10. PRE-LOADED 4-PHASE ITINERARY & DATE-AWARE BRIEFING SYNC
+        // -------------------------------------------------------------------
+        function parseMonthDayNum(monthStr, dayStr) {
+            const months = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
+            const m = months[monthStr];
+            const d = parseInt(dayStr, 10);
+            if (!m || isNaN(d)) return null;
+            return m * 100 + d;
+        }
+
+        function findDateMatchedAgendaLine(lines, dateObj = new Date()) {
+            const targetMD = (dateObj.getMonth() + 1) * 100 + dateObj.getDate();
+            for (const line of lines) {
+                const match = line.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})(?:\s*[–-]\s*(?:(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+)?(\d{1,2}))?\s*:/i);
+                if (!match) continue;
+                const startMonth = match[1].slice(0, 1).toUpperCase() + match[1].slice(1, 3).toLowerCase();
+                const startMD = parseMonthDayNum(startMonth, match[2]);
+                const endMonthRaw = match[3] || startMonth;
+                const endMonth = endMonthRaw.slice(0, 1).toUpperCase() + endMonthRaw.slice(1, 3).toLowerCase();
+                const endDay = match[4] || match[2];
+                const endMD = parseMonthDayNum(endMonth, endDay);
+
+                if (startMD && endMD && targetMD >= startMD && targetMD <= endMD) {
+                    return `Today • ${line}`;
+                }
+            }
+            return null;
+        }
+
+        function syncBriefingPinnedLine() {
+            const agendaEl = document.getElementById('local-agenda');
+            const briefNoteEl = document.getElementById('brief-note');
+            if (!agendaEl || !briefNoteEl) return;
+
+            const rawText = agendaEl.innerText || agendaEl.textContent || '';
+            const lines = rawText.split('\n').map(l => l.trim()).filter(l => l.length > 0 && !l.startsWith('Phase '));
+
+            const todayLine = findDateMatchedAgendaLine(lines, new Date());
+            if (todayLine) {
+                briefNoteEl.textContent = todayLine;
+                return;
+            }
+
+            const firstItem = lines[0] || 'Tap to view 2027 itinerary';
+            briefNoteEl.textContent = `Upcoming • ${firstItem}`;
+        }
+
+        function initAgenda() {
+            const agendaEl = document.getElementById('local-agenda');
+            if (!agendaEl) return;
+
+            const savedHtml = localStorage.getItem('sabbatical_agenda_html');
+            if (savedHtml && savedHtml.trim() !== '') {
+                agendaEl.innerHTML = savedHtml;
+            } else {
+                agendaEl.innerHTML = DEFAULT_ITINERARY_HTML;
+                localStorage.setItem('sabbatical_agenda_html', DEFAULT_ITINERARY_HTML);
+            }
+
+            syncBriefingPinnedLine();
+
+            agendaEl.addEventListener('input', () => {
+                localStorage.setItem('sabbatical_agenda_html', agendaEl.innerHTML);
+                syncBriefingPinnedLine();
+                updateCacheSummaryUI();
+            });
+        }
+
+        function resetDefaultItinerary() {
+            const agendaEl = document.getElementById('local-agenda');
+            if (!agendaEl) return;
+            agendaEl.innerHTML = DEFAULT_ITINERARY_HTML;
+            localStorage.setItem('sabbatical_agenda_html', DEFAULT_ITINERARY_HTML);
+            syncBriefingPinnedLine();
+            updateCacheSummaryUI();
+            showToast('Default 4-Phase 2027 Itinerary restored');
+        }
+
+        function exportAgendaTxt() {
+            const agendaEl = document.getElementById('local-agenda');
+            const plainText = agendaEl ? (agendaEl.innerText || agendaEl.textContent) : '';
+            const blob = new Blob([plainText], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'Sabbatical_2027_Itinerary.txt';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Itinerary exported as .txt');
+        }
+
+        // -------------------------------------------------------------------
+        // 11. SETTINGS, API KEY & CACHE SUMMARY
+        // -------------------------------------------------------------------
+        function saveApiKey() {
+            const input = document.getElementById('gemini-key-input');
+            if (!input) return;
+            localStorage.setItem('sabbatical_gemini_key', input.value.trim());
+            showToast('Gemini API key saved locally');
+        }
+
+        function syncAllData(manual = false) {
+            fetchExchangeRates(manual);
+            refreshGPSAndWeather(manual);
+        }
+
+        function updateCacheSummaryUI() {
+            const gpsSum = document.getElementById('cache-gps-summary');
+            const ratesSum = document.getElementById('cache-rates-summary');
+            const weatherSum = document.getElementById('cache-weather-summary');
+            const tilesSum = document.getElementById('cache-tiles-summary');
+            const agendaSum = document.getElementById('cache-agenda-summary');
+
+            const ctx = JSON.parse(localStorage.getItem('sabbatical_context') || 'null');
+            if (gpsSum) {
+                if (!navigator.onLine) {
+                    const exp = getExpectedItineraryStop(new Date());
+                    gpsSum.textContent = `Itinerary: ${exp.city} (${exp.dateLabel})`;
+                } else {
+                    gpsSum.textContent = ctx ? `${ctx.city}, ${ctx.country}` : 'Using route defaults';
+                }
+            }
+
+            const rateTime = localStorage.getItem('sabbatical_rates_time');
+            if (ratesSum) ratesSum.textContent = rateTime ? `Synced at ${rateTime}` : 'Pre-seeded offline baseline';
+
+            const w = JSON.parse(localStorage.getItem('sabbatical_weather') || 'null');
+            if (weatherSum) weatherSum.textContent = w ? `${w.loc} (${w.time})` : 'Awaiting GPS sync';
+
+            const cachedTiles = localStorage.getItem('sabbatical_tiles_cached');
+            if (tilesSum) tilesSum.textContent = cachedTiles ? `${cachedTiles} route tiles cached` : 'Vector route ready (tap Cache Maps)';
+
+            const ag = localStorage.getItem('sabbatical_agenda_html') || '';
+            if (agendaSum) agendaSum.textContent = `${ag.length.toLocaleString()} chars cached`;
+        }
+
+        // -------------------------------------------------------------------
+        // 12. INITIALIZATION ON PAGE LOAD
+        // -------------------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                applyThemeFromStorage();
+                updateDualClocks();
+                updateNetworkBanner();
+                initAgenda();
+                renderPhrasebook();
+                updateVoiceDirectionUI();
+
+                const savedKey = localStorage.getItem('sabbatical_gemini_key');
+                if (savedKey) {
+                    const keyEl = document.getElementById('gemini-key-input');
+                    if (keyEl) keyEl.value = savedKey;
+                }
+
+                loadCachedExchangeRates();
+                loadCachedWeather();
+
+                const initialStop = getExpectedItineraryStop(new Date());
+                ensureMapInitialized(initialStop.lat, initialStop.lon, initialStop.zoom);
+                snapMapToAppropriateLocation(false);
+
+                if (navigator.onLine) {
+                    fetchExchangeRates(false);
+                }
+
+                updateCacheSummaryUI();
+            } catch (err) {
+                console.error('Initialization error:', err);
+            }
+        });
+    </script>
+</body>
+</html>
