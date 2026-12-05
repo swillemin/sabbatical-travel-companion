@@ -175,7 +175,7 @@
     </div>
 
     <!-- Non-blocking Toast Message Box -->
-    <div id="toast-msg" class="fixed top-12 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-blue-600 text-white text-xs font-extrabold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none">
+    <div id="toast-msg" class="fixed top-12 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-blue-600 text-white text-xs font-extrabold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none max-w-[90vw] text-center">
         Action completed
     </div>
 
@@ -650,14 +650,16 @@
             </div>
         </div>
 
-        <!-- Optional Gemini API Key Storage -->
+        <!-- Optional Gemini API Key Storage & Live Verification -->
         <div class="theme-card border p-4 rounded-xl shadow-sm">
             <h3 class="font-extrabold text-sm mb-1"><i class="fas fa-key text-amber-500 mr-1.5"></i>Gemini API Key (Optional In-App Translation)</h3>
-            <p class="text-xs theme-muted mb-3">Only needed if you want online Gemini translation inside the Voice tab. Stored locally on this phone.</p>
-            <div class="flex shadow-sm">
-                <input type="password" id="gemini-key-input" class="theme-input w-full p-2.5 border-r-0 rounded-l-lg outline-none font-mono text-xs" placeholder="AIzaSy...">
-                <button onclick="saveApiKey()" class="bg-slate-900 dark:bg-blue-600 text-white px-4 py-2.5 rounded-r-lg text-xs font-extrabold active:opacity-80">Save</button>
+            <p class="text-xs theme-muted mb-3">Paste your Google AI Studio key (`AIzaSy...`). Auto-saves locally on this phone.</p>
+            <div class="flex shadow-sm gap-1.5">
+                <input type="password" id="gemini-key-input" oninput="autoSaveApiKey()" class="theme-input flex-1 p-2.5 rounded-lg outline-none font-mono text-xs" placeholder="AIzaSy...">
+                <button onclick="saveApiKey()" class="bg-slate-900 dark:bg-blue-600 text-white px-3.5 py-2.5 rounded-lg text-xs font-extrabold active:opacity-80 shrink-0">Save</button>
+                <button onclick="testGeminiApiKey()" class="theme-subcard border px-3 py-2.5 rounded-lg text-xs font-extrabold active:scale-95 shrink-0">Test</button>
             </div>
+            <p id="gemini-key-status" class="text-[11px] font-bold theme-muted mt-2"></p>
         </div>
     </div>
 
@@ -955,7 +957,7 @@
             trail: [
                 { en: "Where is the trailhead to the mountain pass?", "fr-FR": "Où est le départ du sentier vers le col ?", "it-IT": "Dov'è l'inizio del sentiero per il passo?", "de-DE": "Wo beginnt der Wanderweg zum Pass?", "hu-HU": "Hol van a túraútvonal kezdete?", "sl-SI": "Kje je začetek poti na prelaz?", "hr-HR": "Gdje je početak planinarske staze?" },
                 { en: "We have a reservation at the mountain refuge.", "fr-FR": "Nous avons une réservation au refuge.", "it-IT": "Abbiamo una prenotazione al rifugio.", "de-DE": "Wir haben eine Reservierung auf der Hütte.", "hu-HU": "Van foglalásunk a menedékházban.", "sl-SI": "Imamo rezervacijo v planinski koči.", "hr-HR": "Imamo rezervaciju u planinarskom domu." },
-                { en: "What is the weather forecast for the ridge?", "fr-FR": "Quelle est la météo prévue sur les crêtes ?", "it-IT": "Quali sono le previsioni meteo in quota?", "de-DE": "Wie ist die Wettervorhersage für den Grat?", "hu-HU": "Milyen időjárás várható a hegygerincen?", "sl-SI": "Kakšna je vremenska napoved za greben?", "hr-HR": "Kakva je vremenska prognoza za greben?" }
+                { en: "What is the weather forecast for the ridge?", "fr-FR": "Quelle est la météo prévue sur les crêtes ?", "it-IT": "Quali sono le previsioni meteo in quota?", "de-DE": "Wie ist the Wettervorhersage für den Grat?", "hu-HU": "Milyen időjárás várható a hegygerincen?", "sl-SI": "Kakšna je vremenska napoved za greben?", "hr-HR": "Kakva je vremenska prognoza za greben?" }
             ],
             transit: [
                 { en: "Which platform does this train leave from?", "fr-FR": "De quel quai part ce train ?", "it-IT": "Da quale binario parte questo treno?", "de-DE": "Von welchem Gleis fährt dieser Zug ab?", "hu-HU": "Melyik vágányról indul ez a vonat?", "sl-SI": "S katerega tira odpelje ta vlak?", "hr-HR": "S kojeg perona polazi ovaj vlak?" },
@@ -1062,7 +1064,7 @@
             window._toastTimer = setTimeout(() => {
                 toast.classList.remove('opacity-100');
                 toast.classList.add('opacity-0');
-            }, 2400);
+            }, 2800);
         }
 
         // -------------------------------------------------------------------
@@ -1591,7 +1593,6 @@
                 const store = raw ? JSON.parse(raw) : {};
                 const bucketKey = `${categoryKey}_${lat.toFixed(2)}_${lon.toFixed(2)}`;
                 store[bucketKey] = places;
-                // Keep cache compact (latest 24 queries)
                 const keys = Object.keys(store);
                 if (keys.length > 24) {
                     delete store[keys[0]];
@@ -1653,7 +1654,7 @@
         }
 
         async function fetchNominatimFallbackPOIs(cfg, lat, lon) {
-            const delta = 0.045; // ~4-5km bounding box
+            const delta = 0.045;
             const viewbox = `${(lon - delta).toFixed(4)},${(lat + delta).toFixed(4)},${(lon + delta).toFixed(4)},${(lat - delta).toFixed(4)}`;
             const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(cfg.nominatimQuery)}&viewbox=${viewbox}&bounded=1&limit=15`;
             const resp = await fetch(url);
@@ -1688,7 +1689,6 @@
                 return;
             }
 
-            // Compute distance from active map center/GPS and sort nearest-first
             const sorted = places
                 .map(p => ({
                     ...p,
@@ -1760,7 +1760,6 @@
             const cfg = POI_CATEGORIES[categoryKey];
             if (!cfg) return;
 
-            // Toggle off if tapping the already-active category button
             if (activePoiCategory === categoryKey) {
                 clearPOIMarkers();
                 return;
@@ -1830,7 +1829,6 @@
             const configs = {
                 farout: {
                     name: 'FarOut',
-                    // FarOut retains its original Google Play package ID: com.atlasguides.guthook
                     intents: [
                         'intent://faroutguides.page.link/#Intent;scheme=https;package=com.atlasguides.guthook;end',
                         'intent://app.faroutguides.com/guides#Intent;scheme=https;package=com.atlasguides.guthook;end',
@@ -1851,7 +1849,6 @@
             showToast(`Opening ${cfg.name}...`);
             window.location.href = cfg.intents[0];
 
-            // If still visible after 750ms, try secondary scheme
             if (cfg.intents.length > 1) {
                 setTimeout(() => {
                     if (document.visibilityState === 'visible') {
@@ -1943,7 +1940,6 @@
                     }
                 },
                 () => {
-                    // Fallback gracefully to expected itinerary stop if GPS is blocked/unavailable
                     applyExpectedItineraryLocation(expected, 'Itinerary Stop', false);
                     if (navigator.onLine) {
                         fetchWeatherForCoords(expected.lat, expected.lon, `${expected.city}, ${expected.country}`, manual);
@@ -1998,7 +1994,6 @@
             const d1 = payload.days[1];
             const d2 = payload.days[2];
 
-            // Briefing Card
             const bTemp = document.getElementById('brief-temp');
             const bHL = document.getElementById('brief-highlow');
             const bMeta = document.getElementById('brief-weather-meta');
@@ -2006,7 +2001,6 @@
             if (bHL) bHL.textContent = `H: ${d0.high}° L: ${d0.low}°`;
             if (bMeta) bMeta.textContent = `${d0.precip}% precip • ${d0.wind} mph`;
 
-            // Weather Tab
             const wLoc = document.getElementById('weather-location');
             const wCur = document.getElementById('weather-current');
             const wWind = document.getElementById('weather-current-wind');
@@ -2179,6 +2173,96 @@
         // -------------------------------------------------------------------
         // 8. VOICE RECOGNITION, GEMINI TRANSLATION & OFFLINE PHRASEBOOK
         // -------------------------------------------------------------------
+        const GEMINI_CANDIDATE_MODELS = [
+            'gemini-3.5-flash-lite',
+            'gemini-3.8-flash',
+            'gemini-3-flash-preview',
+            'gemini-3.6-flash'
+        ];
+
+        async function callGeminiGenerateContent(apiKey, promptText) {
+            const cachedModel = localStorage.getItem('sabbatical_gemini_model');
+            const orderedModels = cachedModel
+                ? [cachedModel, ...GEMINI_CANDIDATE_MODELS.filter(m => m !== cachedModel)]
+                : [...GEMINI_CANDIDATE_MODELS];
+
+            let lastErrorMsg = 'Unable to reach Gemini API';
+
+            for (const model of orderedModels) {
+                try {
+                    const resp = await fetch(
+                        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+                        {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{ parts: [{ text: promptText }] }]
+                            })
+                        }
+                    );
+                    const data = await resp.json();
+                    if (resp.ok) {
+                        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+                        if (text) {
+                            localStorage.setItem('sabbatical_gemini_model', model);
+                            return { text, model };
+                        }
+                    } else {
+                        lastErrorMsg = data?.error?.message || `HTTP ${resp.status}`;
+                        if (resp.status === 400 || resp.status === 403) {
+                            throw new Error(lastErrorMsg);
+                        }
+                    }
+                } catch (err) {
+                    lastErrorMsg = err.message || lastErrorMsg;
+                    if (lastErrorMsg.includes('API key') || lastErrorMsg.includes('permission') || lastErrorMsg.includes('referer')) {
+                        throw new Error(lastErrorMsg);
+                    }
+                }
+            }
+
+            // Dynamic model discovery fallback if candidate model IDs change
+            try {
+                const listResp = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+                );
+                const listData = await listResp.json();
+                if (!listResp.ok) {
+                    throw new Error(listData?.error?.message || lastErrorMsg);
+                }
+                const supported = (listData.models || []).filter(m =>
+                    Array.isArray(m.supportedGenerationMethods) &&
+                    m.supportedGenerationMethods.includes('generateContent') &&
+                    /gemini/i.test(m.name || '') &&
+                    !/image|tts|embedding|live|transcribe|robotics/i.test(m.name || '')
+                );
+                const preferred = supported.find(m => /flash/i.test(m.name)) || supported[0];
+                if (preferred && preferred.name) {
+                    const cleanModel = preferred.name.replace(/^models\//, '');
+                    const retryResp = await fetch(
+                        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+                        {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{ parts: [{ text: promptText }] }]
+                            })
+                        }
+                    );
+                    const retryData = await retryResp.json();
+                    const retryText = retryData?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+                    if (retryResp.ok && retryText) {
+                        localStorage.setItem('sabbatical_gemini_model', cleanModel);
+                        return { text: retryText, model: cleanModel };
+                    }
+                }
+            } catch (discoveryErr) {
+                lastErrorMsg = discoveryErr.message || lastErrorMsg;
+            }
+
+            throw new Error(lastErrorMsg);
+        }
+
         function toggleSpeechRecognition() {
             const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
             const statusEl = document.getElementById('mic-status');
@@ -2244,7 +2328,8 @@
                 return;
             }
 
-            const apiKey = (localStorage.getItem('gemini_api_key') || '').trim();
+            const inputFieldVal = (document.getElementById('gemini-key-input')?.value || '').trim();
+            const apiKey = inputFieldVal || (localStorage.getItem('gemini_api_key') || '').trim();
             if (!apiKey) {
                 showToast('No Gemini key saved — add one in Set tab or tap Google Translate');
                 return;
@@ -2264,30 +2349,14 @@
             if (outputBox) outputBox.value = 'Translating...';
 
             try {
-                const resp = await fetch(
-                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-                    {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            contents: [{
-                                parts: [{
-                                    text: `${direction}. Reply ONLY with the direct translation, no quotes or extra commentary:\n\n${text}`
-                                }]
-                            }]
-                        })
-                    }
-                );
-                const data = await resp.json();
-                const translated = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-                if (translated && outputBox) {
-                    outputBox.value = translated;
-                } else {
-                    throw new Error('Empty translation');
+                const prompt = `${direction}. Reply ONLY with the direct translation, no quotes or extra commentary:\n\n${text}`;
+                const result = await callGeminiGenerateContent(apiKey, prompt);
+                if (outputBox) {
+                    outputBox.value = result.text;
                 }
             } catch (err) {
                 if (outputBox) outputBox.value = '';
-                showToast('Translation failed — check API key or tap Google Translate');
+                showToast(`Gemini error: ${err.message}`);
             }
         }
 
@@ -2453,11 +2522,57 @@
             showToast('Itinerary exported to .txt');
         }
 
-        function saveApiKey() {
+        function autoSaveApiKey() {
             const input = document.getElementById('gemini-key-input');
+            const statusEl = document.getElementById('gemini-key-status');
             if (!input) return;
-            localStorage.setItem('gemini_api_key', input.value.trim());
-            showToast(input.value.trim() ? 'Gemini API key saved locally' : 'Gemini API key cleared');
+            const val = input.value.trim();
+            localStorage.setItem('gemini_api_key', val);
+            localStorage.removeItem('sabbatical_gemini_model');
+            if (statusEl) {
+                statusEl.className = 'text-[11px] font-bold theme-muted mt-2';
+                statusEl.textContent = val ? 'Key saved locally. Tap Test to verify connection.' : '';
+            }
+        }
+
+        function saveApiKey() {
+            autoSaveApiKey();
+            const val = (document.getElementById('gemini-key-input')?.value || '').trim();
+            showToast(val ? 'Gemini API key saved locally' : 'Gemini API key cleared');
+        }
+
+        async function testGeminiApiKey() {
+            const input = document.getElementById('gemini-key-input');
+            const statusEl = document.getElementById('gemini-key-status');
+            const apiKey = (input?.value || localStorage.getItem('gemini_api_key') || '').trim();
+            if (!apiKey) {
+                showToast('Paste a Gemini API key first');
+                return;
+            }
+            if (!navigator.onLine) {
+                showToast('Connect to internet first to test your API key');
+                return;
+            }
+            localStorage.setItem('gemini_api_key', apiKey);
+            localStorage.removeItem('sabbatical_gemini_model');
+            if (statusEl) {
+                statusEl.className = 'text-[11px] font-bold text-blue-600 dark:text-blue-400 mt-2';
+                statusEl.textContent = 'Testing connection to Gemini...';
+            }
+            try {
+                const res = await callGeminiGenerateContent(apiKey, 'Reply with only the word: Bonjour');
+                if (statusEl) {
+                    statusEl.className = 'text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 mt-2';
+                    statusEl.textContent = `Connected! Verified with ${res.model} ("${res.text}")`;
+                }
+                showToast(`Gemini key verified (${res.model})`);
+            } catch (err) {
+                if (statusEl) {
+                    statusEl.className = 'text-[11px] font-extrabold text-red-600 dark:text-red-400 mt-2';
+                    statusEl.textContent = `Error: ${err.message}`;
+                }
+                showToast(`Key test failed: ${err.message}`);
+            }
         }
 
         function updateCacheSummaryUI() {
@@ -2514,7 +2629,11 @@
 
             const savedKey = localStorage.getItem('gemini_api_key');
             const keyInput = document.getElementById('gemini-key-input');
-            if (savedKey && keyInput) keyInput.value = savedKey;
+            const keyStatus = document.getElementById('gemini-key-status');
+            if (savedKey && keyInput) {
+                keyInput.value = savedKey;
+                if (keyStatus) keyStatus.textContent = 'API key saved locally.';
+            }
 
             loadCachedRates();
             loadCachedWeather();
