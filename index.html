@@ -1575,11 +1575,8 @@
         async function fetchOverpassPOIs(cfg, lat, lon) {
             const statements = cfg.overpassFilters
                 .map(f => `${f}(around:${cfg.radius},${lat},${lon});`)
-                .join('
-');
-            const query = `[out:json][timeout:10];(
-${statements}
-);out center 25;`;
+                .join('\n');
+            const query = `[out:json][timeout:10];(\n${statements}\n);out center 25;`;
 
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), 9000);
@@ -2465,8 +2462,7 @@ ${text}`;
                 });
                 matchedText = (found || items[0]).textContent.trim();
             } else {
-                const rawLines = (agendaEl.innerText || '').split('
-').map(l => l.trim()).filter(Boolean);
+                const rawLines = (agendaEl.innerText || '').split('\n').map(l => l.trim()).filter(Boolean);
                 matchedText = rawLines[0] || 'Wed, Jun 2: Depart Charlotte (CLT) → Budapest (BUD)';
             }
 
