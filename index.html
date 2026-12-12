@@ -323,8 +323,10 @@
         <!-- Stop Points of Interest & Custom Notes Card (Guide + User Custom POIs) -->
         <div class="theme-card border p-3 rounded-xl shadow-sm mb-3" id="stop-poi-card">
             <div class="flex items-center justify-between gap-2 mb-2">
-                <h2 class="text-sm font-black"><i class="fas fa-map-pin text-blue-500 mr-1.5"></i>Points of Interest</h2>
-                <span id="stop-poi-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md theme-subcard border theme-muted">Budapest</span>
+                <h2 class="text-sm font-black shrink-0"><i class="fas fa-map-pin text-blue-500 mr-1.5"></i>Points of Interest</h2>
+                <select id="stop-poi-select" onchange="onPOISelectChange()" aria-label="Select Points of Interest Stop" class="theme-input py-1 px-2 rounded-lg text-[11px] font-extrabold max-w-[195px] truncate">
+                    <option value="auto">Auto (GPS / Date)</option>
+                </select>
             </div>
 
             <div id="stop-poi-list" class="divide-y divide-slate-200 dark:divide-zinc-800"></div>
@@ -1415,13 +1417,68 @@
         }
 
         function onMapStopSelectChange() {
+            poiManualOverrideStopId = null;
             clearPOIMarkers();
             snapMapToAppropriateLocation(true);
         }
 
         // -------------------------------------------------------------------
-        // 4B. STOP POINTS OF INTEREST (GUIDE + USER CUSTOM IDEAS/RECOMMENDATIONS)
+        // 4B. STOP POINTS OF INTEREST (GPS PROXIMITY + MANUAL STOP SELECTOR)
         // -------------------------------------------------------------------
+        let poiManualOverrideStopId = null;
+
+        function populatePOISelector() {
+            const sel = document.getElementById('stop-poi-select');
+            if (!sel || typeof ITINERARY_STOPS === 'undefined') return;
+            sel.innerHTML = '<option value="auto">Auto (GPS / Date)</option>';
+            ITINERARY_STOPS.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = `${s.city} (${s.dateLabel})`;
+                sel.appendChild(opt);
+            });
+        }
+
+        function onPOISelectChange() {
+            const sel = document.getElementById('stop-poi-select');
+            if (!sel) return;
+            if (sel.value === 'auto') {
+                poiManualOverrideStopId = null;
+                const autoStop = resolveAutoPOIStop();
+                renderStopPOIs(autoStop.id, true);
+                showToast(`Points of Interest set to Auto (${autoStop.city})`);
+            } else {
+                poiManualOverrideStopId = sel.value;
+                renderStopPOIs(sel.value, true);
+            }
+        }
+
+        function getNearestStopWithinRadius(lat, lon, maxMeters = 50000) {
+            if (typeof ITINERARY_STOPS === 'undefined') return null;
+            let closest = null;
+            let minDist = Infinity;
+            ITINERARY_STOPS.forEach(s => {
+                const d = getHaversineMeters(lat, lon, s.lat, s.lon);
+                if (d < minDist) {
+                    minDist = d;
+                    closest = s;
+                }
+            });
+            return (closest && minDist <= maxMeters) ? closest : null;
+        }
+
+        function resolveAutoPOIStop() {
+            const mapSel = document.getElementById('map-stop-select');
+            if (mapSel && mapSel.value !== 'auto') {
+                return ITINERARY_STOPS.find(s => s.id === mapSel.value) || getExpectedItineraryStop(new Date());
+            }
+            if (lastKnownCoords) {
+                const gpsStop = getNearestStopWithinRadius(lastKnownCoords.lat, lastKnownCoords.lon, 50000);
+                if (gpsStop) return gpsStop;
+            }
+            return getExpectedItineraryStop(new Date());
+        }
+
         function getCustomStopPOIs() {
             try {
                 return JSON.parse(localStorage.getItem('sabbatical_custom_pois_2027')) || {};
@@ -1435,23 +1492,25 @@
         }
 
         function getActivePOIStop() {
-            const sel = document.getElementById('map-stop-select');
-            const selectedVal = sel ? sel.value : 'auto';
-            if (selectedVal && selectedVal !== 'auto') {
-                return ITINERARY_STOPS.find(s => s.id === selectedVal) || ITINERARY_STOPS[0];
+            if (poiManualOverrideStopId) {
+                return ITINERARY_STOPS.find(s => s.id === poiManualOverrideStopId) || ITINERARY_STOPS[0];
             }
-            return ITINERARY_STOPS.find(s => s.id === activeFocusedStopId) || getExpectedItineraryStop(new Date());
+            return resolveAutoPOIStop();
         }
 
-        function renderStopPOIs(stopId) {
+        function renderStopPOIs(stopId, forceSwitch = false) {
+            // Preserve the user's manual selection in the POI box during background GPS updates
+            if (!forceSwitch && poiManualOverrideStopId && stopId !== poiManualOverrideStopId) {
+                stopId = poiManualOverrideStopId;
+            }
             const stop = ITINERARY_STOPS.find(s => s.id === stopId) || getActivePOIStop();
             const listEl = document.getElementById('stop-poi-list');
-            const badgeEl = document.getElementById('stop-poi-badge');
+            const selEl = document.getElementById('stop-poi-select');
             if (!listEl || !stop) return;
 
             activeFocusedStopId = stop.id;
-            if (badgeEl) {
-                badgeEl.textContent = `${stop.city} (${stop.dateLabel})`;
+            if (selEl) {
+                selEl.value = stop.id;
             }
             listEl.innerHTML = '';
 
@@ -2127,7 +2186,8 @@
                         'live'
                     );
                     setMapSnapBadge('live', `Live GPS (${lat.toFixed(2)}, ${lon.toFixed(2)})`);
-                    renderStopPOIs(expected.id);
+                    const gpsMatchedStop = getNearestStopWithinRadius(lat, lon, 50000);
+                    renderStopPOIs((gpsMatchedStop || expected).id, false);
 
                     if (navigator.onLine) {
                         fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
@@ -2865,9 +2925,10 @@
             updateCacheSummaryUI();
 
             // Initialize map immediately centered on live GPS (online) or expected itinerary stop (offline)
+            populatePOISelector();
             const expected = getExpectedItineraryStop(new Date());
             ensureMapInitialized(expected.lat, expected.lon, expected.zoom);
-            renderStopPOIs(expected.id);
+            renderStopPOIs(expected.id, true);
             snapMapToAppropriateLocation(false);
 
             if (navigator.onLine) {
