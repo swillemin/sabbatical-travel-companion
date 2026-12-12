@@ -1,5 +1,5 @@
 // 2027 European Sabbatical Itinerary Data (June 2 - July 7, 2027)
-// Updated: Budapest notes, hotel (voco D8 by IHG), Buda/Pest split, activities & food spots added.
+// Complete 22-stop route (matching map dropdown) + Budapest notes + Points of Interest.
 
 const ITINERARY_STOPS = [
     {
@@ -218,9 +218,207 @@ const ITINERARY_STOPS = [
         "pointsOfInterest": [
             "Aiguille du Midi Cable Car - High-alpine viewpoint (3,842 m) facing Mont Blanc",
             "Montenvers Mer de Glace Railway - Historic cog railway to France's largest glacier",
-            "Hôtel de l'Arve - Central base camp along the Arve river",
+            "Hôtel de l'Arve - Central base camp along the Arve river (Conf: #11M89K)",
             "Chamonix Town Center & Alpine Museum - Lively pedestrian hub, gear shops, and history",
             "Le Brévent Cable Car - Panoramic viewpoint looking directly across at the Mont Blanc massif"
+        ]
+    },
+    {
+        "id": "tmb-miage",
+        "city": "TMB Day 2: Refuge de Miage",
+        "country": "France",
+        "dateLabel": "Jun 22",
+        "startMD": 622,
+        "endMD": 622,
+        "lat": 45.8172,
+        "lon": 6.7755,
+        "zoom": 13,
+        "currency": "EUR",
+        "langLabel": "French",
+        "voiceCode": "fr-FR",
+        "pointsOfInterest": [
+            "Col de Tricot (2,120 m) - Dramatic high pass overlooking the Miage Glacier",
+            "Refuge de Miage - Traditional alpine refuge in the Miage pasture bowl"
+        ]
+    },
+    {
+        "id": "tmb-pres",
+        "city": "TMB Day 3: Refuge des Prés",
+        "country": "France",
+        "dateLabel": "Jun 23",
+        "startMD": 623,
+        "endMD": 623,
+        "lat": 45.7745,
+        "lon": 6.7261,
+        "zoom": 13,
+        "currency": "EUR",
+        "langLabel": "French",
+        "voiceCode": "fr-FR",
+        "pointsOfInterest": [
+            "Les Contamines-Montjoie - Trail supply village and Notre-Dame de la Gorge chapel",
+            "Refuge des Prés - Quiet mountain refuge above the Roman road"
+        ]
+    },
+    {
+        "id": "tmb-bsm",
+        "city": "TMB Day 4: Bourg-St-Maurice",
+        "country": "France",
+        "dateLabel": "Jun 24",
+        "startMD": 624,
+        "endMD": 624,
+        "lat": 45.6186,
+        "lon": 6.7689,
+        "zoom": 13,
+        "currency": "EUR",
+        "langLabel": "French",
+        "voiceCode": "fr-FR",
+        "pointsOfInterest": [
+            "Col du Bonhomme & Col de la Croix du Bonhomme (2,479 m) - High alpine pass",
+            "Base Camp Lodge, Bourg-St-Maurice - Valley town rest and gear resupply"
+        ]
+    },
+    {
+        "id": "tmb-combal",
+        "city": "TMB Day 5: Cabane du Combal",
+        "country": "Italy",
+        "dateLabel": "Jun 25",
+        "startMD": 625,
+        "endMD": 625,
+        "lat": 45.7685,
+        "lon": 6.8902,
+        "zoom": 13,
+        "currency": "EUR",
+        "langLabel": "Italian",
+        "voiceCode": "it-IT",
+        "pointsOfInterest": [
+            "Col de la Seigne (2,516 m) - France/Italy border crossing into Val Veny",
+            "Cabane du Combal - Scenic refuge beside Lac Combal and Miage moraine"
+        ]
+    },
+    {
+        "id": "tmb-courmayeur",
+        "city": "TMB Days 6–7: Courmayeur",
+        "country": "Italy",
+        "dateLabel": "Jun 26–27",
+        "startMD": 626,
+        "endMD": 627,
+        "lat": 45.7969,
+        "lon": 6.9689,
+        "zoom": 13,
+        "currency": "EUR",
+        "langLabel": "Italian",
+        "voiceCode": "it-IT",
+        "pointsOfInterest": [
+            "Hotel Bouton d'Or, Courmayeur - Two-night TMB midpoint rest stop",
+            "Via Roma & Gelaterias - Rest day stroll, laundry, and Italian dining"
+        ]
+    },
+    {
+        "id": "tmb-elena",
+        "city": "TMB Day 8: Rifugio Elena",
+        "country": "Italy",
+        "dateLabel": "Jun 28",
+        "startMD": 628,
+        "endMD": 628,
+        "lat": 45.8856,
+        "lon": 7.0658,
+        "zoom": 13,
+        "currency": "EUR",
+        "langLabel": "Italian",
+        "voiceCode": "it-IT",
+        "pointsOfInterest": [
+            "Val Ferret Balcony Trail (Rifugio Bertone to Bonatti) - Iconic views of Grandes Jorasses",
+            "Rifugio Elena (2,062 m) - Head of Italian Val Ferret below Pré de Bar Glacier"
+        ]
+    },
+    {
+        "id": "tmb-lafouly",
+        "city": "TMB Day 9: La Fouly",
+        "country": "Switzerland",
+        "dateLabel": "Jun 29",
+        "startMD": 629,
+        "endMD": 629,
+        "lat": 45.9325,
+        "lon": 7.0975,
+        "zoom": 13,
+        "currency": "CHF",
+        "langLabel": "French",
+        "voiceCode": "fr-FR",
+        "pointsOfInterest": [
+            "Grand Col Ferret (2,537 m) - Italy/Switzerland border pass",
+            "Hôtel Edelweiss, La Fouly - Swiss Val Ferret village stop"
+        ]
+    },
+    {
+        "id": "tmb-arpette",
+        "city": "TMB Day 10: Champex-Lac",
+        "country": "Switzerland",
+        "dateLabel": "Jun 30",
+        "startMD": 630,
+        "endMD": 630,
+        "lat": 46.0264,
+        "lon": 7.0928,
+        "zoom": 13,
+        "currency": "CHF",
+        "langLabel": "French",
+        "voiceCode": "fr-FR",
+        "pointsOfInterest": [
+            "Champex-Lac - Picturesque Swiss alpine lake",
+            "Relais d'Arpette - Trailhead lodge at the base of the Fenêtre d'Arpette"
+        ]
+    },
+    {
+        "id": "tmb-trient",
+        "city": "TMB Day 11: Trient",
+        "country": "Switzerland",
+        "dateLabel": "Jul 1",
+        "startMD": 701,
+        "endMD": 701,
+        "lat": 46.0561,
+        "lon": 6.9936,
+        "zoom": 13,
+        "currency": "CHF",
+        "langLabel": "French",
+        "voiceCode": "fr-FR",
+        "pointsOfInterest": [
+            "Fenêtre d'Arpette (2,665 m) or Bovine Route - High pass / panoramic Rhone Valley traverse",
+            "Auberge La Grande Ourse, Trient - Pink church and Trient Valley inn"
+        ]
+    },
+    {
+        "id": "tmb-boerne",
+        "city": "TMB Day 12: Tré-le-Champ",
+        "country": "France",
+        "dateLabel": "Jul 2",
+        "startMD": 702,
+        "endMD": 702,
+        "lat": 45.9958,
+        "lon": 6.9242,
+        "zoom": 13,
+        "currency": "EUR",
+        "langLabel": "French",
+        "voiceCode": "fr-FR",
+        "pointsOfInterest": [
+            "Col de Balme (2,191 m) - Switzerland/France border pass with full Mont Blanc massif panorama",
+            "Gîte Auberge la Boerne, Tré-le-Champ - Historic hamlet refuge before final day"
+        ]
+    },
+    {
+        "id": "chamonix-finish",
+        "city": "Chamonix (Finish TMB & Recover)",
+        "country": "France",
+        "dateLabel": "Jul 3–4",
+        "startMD": 703,
+        "endMD": 703,
+        "lat": 45.9237,
+        "lon": 6.8694,
+        "zoom": 13,
+        "currency": "EUR",
+        "langLabel": "French",
+        "voiceCode": "fr-FR",
+        "pointsOfInterest": [
+            "Lac Blanc & La Flégère - Final TMB balcony traverse overlooking Mont Blanc",
+            "Hôtel de l'Arve (Conf: #11M89K) - Retrieve stored city bags, shower & repack"
         ]
     },
     {
