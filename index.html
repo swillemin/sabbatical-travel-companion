@@ -187,7 +187,7 @@
         <div class="flex justify-between items-center mb-3">
             <div>
                 <h1 class="text-xl font-black tracking-tight">Sabbatical Briefing</h1>
-                <p class="text-[11px] font-bold theme-muted">Steve &amp; Michele • June 2 – July 7, 2027</p>
+                <p class="text-[11px] font-bold theme-muted">Steve &amp; Michele • June 2 – July 10, 2027</p>
             </div>
             <button onclick="toggleDarkMode()" aria-label="Toggle OLED Dark Mode" class="theme-card border px-3 py-2 rounded-xl text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1.5">
                 <i id="header-theme-icon" class="fas fa-moon text-blue-600"></i>
@@ -247,6 +247,32 @@
             </div>
         </div>
 
+        <!-- Active / Upcoming Confirmed Booking Quick-Card -->
+        <div id="brief-booking-card" class="theme-card border p-3 rounded-xl shadow-sm mb-3">
+            <div class="flex items-center justify-between gap-2 mb-1">
+                <span id="brief-booking-badge" class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    <i class="fas fa-ticket-alt mr-1"></i>Next Confirmed Booking
+                </span>
+                <button type="button" onclick="switchTab('agenda'); switchAgendaSubtab('bookings');" class="text-[10px] font-bold theme-muted hover:underline">
+                    All Bookings <i class="fas fa-chevron-right text-[8px]"></i>
+                </button>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                    <p id="brief-booking-title" class="text-xs sm:text-sm font-black truncate">voco Budapest D8 by IHG</p>
+                    <p id="brief-booking-meta" class="text-[11px] font-semibold theme-muted truncate">Jun 3–5, 2027 • Dorottya utca 8, Budapest</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="brief-booking-copy-btn" onclick="copyBriefBookingCode()" class="theme-subcard border px-2.5 py-1.5 rounded-lg text-[10.5px] font-black font-mono text-blue-600 dark:text-blue-400 active:scale-95 transition">
+                        <i class="fas fa-copy mr-1"></i><span id="brief-booking-code">Add #</span>
+                    </button>
+                    <button type="button" id="brief-booking-nav-btn" onclick="navigateBriefBooking()" aria-label="Navigate to booking address" class="bg-blue-600 text-white px-2.5 py-1.5 rounded-lg text-[10.5px] font-extrabold shadow-sm active:scale-95 transition">
+                        <i class="fas fa-directions"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <!-- Interactive Map Card (Live GPS Online / Expected Itinerary Stop Offline) -->
         <div class="theme-card border p-3 rounded-xl shadow-sm mb-3">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -262,26 +288,17 @@
                 <select id="map-stop-select" onchange="onMapStopSelectChange()" aria-label="Select Map Focus" class="theme-input w-full p-2 rounded-lg text-xs font-extrabold">
                     <option value="auto">Auto: Live GPS (Online) / Itinerary Stop (Offline)</option>
                     <option value="budapest">Jun 3–5: Budapest, Hungary (HUF)</option>
-                    <option value="vienna">Jun 5–7: Vienna, Austria (EUR)</option>
-                    <option value="ljubljana">Jun 7–9: Ljubljana, Slovenia (EUR)</option>
-                    <option value="porec">Jun 9–11: Poreč, Croatia (EUR)</option>
-                    <option value="venice">Jun 11–13: Venice, Italy (EUR)</option>
-                    <option value="dolomites">Jun 13–16: Cortina d'Ampezzo, Dolomites (EUR)</option>
-                    <option value="garda">Jun 16–17: Desenzano del Garda, Italy (EUR)</option>
-                    <option value="aosta">Jun 17–18: Aosta Valley, Italy (EUR)</option>
-                    <option value="courmayeur">Jun 18–19: Courmayeur, Italy (EUR)</option>
-                    <option value="chamonix">Jun 19–21 &amp; Jul 3–4: Chamonix — Hôtel de l'Arve (#11M89K)</option>
-                    <option value="tmb-miage">Jun 22: TMB Day 2 — Refuge de Miage (FR)</option>
-                    <option value="tmb-pres">Jun 23: TMB Day 3 — Refuge des Prés (FR)</option>
-                    <option value="tmb-bsm">Jun 24: TMB Day 4 — Base Camp Lodge, Bourg-St-Maurice (FR)</option>
-                    <option value="tmb-combal">Jun 25: TMB Day 5 — Cabane du Combal, Val Veny (IT)</option>
-                    <option value="tmb-courmayeur">Jun 26–27: TMB Days 6–7 — Hotel Bouton d'Or, Courmayeur (IT)</option>
-                    <option value="tmb-elena">Jun 28: TMB Day 8 — Rifugio Elena, Val Ferret (IT)</option>
-                    <option value="tmb-lafouly">Jun 29: TMB Day 9 — Hôtel Edelweiss, La Fouly (CH)</option>
-                    <option value="tmb-arpette">Jun 30: TMB Day 10 — Relais d'Arpette, Champex-Lac (CH)</option>
-                    <option value="tmb-trient">Jul 1: TMB Day 11 — Auberge La Grande Ourse, Trient (CH)</option>
-                    <option value="tmb-boerne">Jul 2: TMB Day 12 — Gîte Auberge la Boerne, Tré-le-Champ (FR)</option>
-                    <option value="geneva">Jul 4–7: Geneva, Switzerland (CHF)</option>
+                    <option value="vienna">Jun 6–8: Vienna, Austria (EUR)</option>
+                    <option value="ljubljana">Jun 9–10: Ljubljana, Slovenia (EUR)</option>
+                    <option value="porec">Jun 11–13: Poreč, Croatia (EUR)</option>
+                    <option value="venice">Jun 14: Venice, Italy (EUR)</option>
+                    <option value="dolomites">Jun 15–18: Italian Dolomites (EUR)</option>
+                    <option value="garda">Jun 19–20: Lake Garda, Italy (EUR)</option>
+                    <option value="aosta">Jun 21–22: Aosta Valley, Italy (EUR)</option>
+                    <option value="courmayeur">Jun 23: Courmayeur, Italy (EUR)</option>
+                    <option value="chamonix">Jun 24 &amp; Jul 7: Chamonix, France (EUR)</option>
+                    <option value="tmb">Jun 25–Jul 6: Tour du Mont Blanc (FR/IT/CH)</option>
+                    <option value="geneva">Jul 8–10: Geneva, Switzerland (CHF)</option>
                 </select>
             </div>
 
@@ -558,62 +575,124 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- 4. WEATHER TAB (CURRENT + 2-DAY HIGH/LOW, PRECIP % & WIND FORECAST)  -->
+    <!-- 5. AGENDA TAB (STRUCTURED BOOKINGS & 2027 SABBATICAL ITINERARY)     -->
     <!-- =================================================================== -->
-    <div id="tab-weather" class="tab-content">
-        <div class="flex justify-between items-center mb-3">
-            <h2 class="text-xl font-black">Weather Forecast</h2>
-            <button onclick="refreshGPSAndWeather(true)" class="bg-blue-600/10 text-blue-600 dark:text-blue-400 px-3 py-1.5 rounded-lg text-xs font-extrabold active:scale-95">
-                <i class="fas fa-sync-alt mr-1"></i>Refresh
+    <div id="tab-agenda" class="tab-content">
+        <div class="flex justify-between items-center mb-2.5">
+            <h2 class="text-xl font-black">Trip Plan &amp; Bookings</h2>
+            <button type="button" onclick="shareOrExportTripSync()" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold shadow-sm active:bg-emerald-700 flex items-center gap-1.5">
+                <i class="fas fa-share-alt"></i><span>Sync Phone</span>
             </button>
         </div>
 
-        <div class="theme-card border p-5 rounded-xl shadow-sm text-center">
-            <p class="text-[10px] font-extrabold uppercase tracking-wider theme-muted mb-1">Forecast Location</p>
-            <p class="text-lg font-black mb-2" id="weather-location">Detecting location...</p>
-
-            <div class="text-6xl font-black text-blue-600 dark:text-blue-400 mb-1 tracking-tighter" id="weather-current">--°F</div>
-            <p class="text-xs font-extrabold text-sky-600 dark:text-sky-400 mb-1" id="weather-current-wind">Wind: -- mph</p>
-            <p class="text-xs font-bold theme-muted mb-5" id="weather-timestamp">Waiting for sync...</p>
-
-            <div class="grid grid-cols-3 border-t border-slate-200 dark:border-zinc-800 pt-4 text-center">
-                <div class="border-r border-slate-200 dark:border-zinc-800 px-1">
-                    <p class="text-xs font-extrabold uppercase theme-muted mb-1">Today</p>
-                    <p class="text-sm font-black" id="weather-day0">H: --° L: --°</p>
-                    <p class="text-[11px] font-bold text-sky-600 dark:text-sky-400 mt-1" id="weather-day0-meta">--% • -- mph</p>
-                </div>
-                <div class="border-r border-slate-200 dark:border-zinc-800 px-1">
-                    <p class="text-xs font-extrabold uppercase theme-muted mb-1">Tomorrow</p>
-                    <p class="text-sm font-black" id="weather-day1">H: --° L: --°</p>
-                    <p class="text-[11px] font-bold text-sky-600 dark:text-sky-400 mt-1" id="weather-day1-meta">--% • -- mph</p>
-                </div>
-                <div class="px-1">
-                    <p class="text-xs font-extrabold uppercase theme-muted mb-1">Day 2</p>
-                    <p class="text-sm font-black" id="weather-day2">H: --° L: --°</p>
-                    <p class="text-[11px] font-bold text-sky-600 dark:text-sky-400 mt-1" id="weather-day2-meta">--% • -- mph</p>
-                </div>
-            </div>
+        <!-- Sub-view Switcher: Structured Bookings vs Full Freeform Itinerary -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 theme-subcard border rounded-xl mb-3">
+            <button type="button" id="agenda-subtab-bookings" onclick="switchAgendaSubtab('bookings')" class="bg-blue-600 text-white py-2 px-2 rounded-lg text-xs font-extrabold shadow-sm transition">
+                <i class="fas fa-suitcase-rolling mr-1.5"></i>Bookings (<span id="bookings-count-badge">0</span>)
+            </button>
+            <button type="button" id="agenda-subtab-notes" onclick="switchAgendaSubtab('notes')" class="py-2 px-2 rounded-lg text-xs font-extrabold theme-muted transition">
+                <i class="fas fa-book-open mr-1.5"></i>Itinerary Notes
+            </button>
         </div>
-    </div>
 
-    <!-- =================================================================== -->
-    <!-- 5. AGENDA TAB (PRE-LOADED 4-PHASE 2027 SABBATICAL ITINERARY)        -->
-    <!-- =================================================================== -->
-    <div id="tab-agenda" class="tab-content">
-        <div class="flex justify-between items-center mb-2">
-            <h2 class="text-xl font-black">2027 Itinerary</h2>
-            <div class="flex gap-2">
-                <button onclick="resetDefaultItinerary()" class="theme-card border px-2.5 py-1.5 rounded-lg text-xs font-extrabold shadow-sm active:scale-95">
-                    <i class="fas fa-undo mr-1 text-amber-500"></i>Reset Default
+        <!-- SUB-VIEW A: STRUCTURED BOOKINGS & CONFIRMATIONS -->
+        <div id="agenda-view-bookings">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <button type="button" onclick="toggleBookingForm()" class="bg-blue-600 text-white px-3 py-2 rounded-xl text-xs font-extrabold shadow active:bg-blue-700 flex items-center gap-1.5">
+                    <i class="fas fa-plus"></i><span id="toggle-booking-form-label">Add Booking / Confirmation</span>
                 </button>
-                <button onclick="exportAgendaTxt()" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold shadow-sm active:bg-blue-700">
-                    <i class="fas fa-download mr-1"></i>Export .txt
+                <button type="button" onclick="document.getElementById('import-poi-json-file').click()" class="theme-card border px-2.5 py-2 rounded-xl text-xs font-extrabold shadow-sm active:scale-95">
+                    <i class="fas fa-file-import text-emerald-500 mr-1"></i>Import Sync
                 </button>
             </div>
-        </div>
-        <p class="text-xs font-semibold theme-muted mb-3">Tap anywhere below to edit confirmations, flight PNRs, or refuge notes. Auto-saves offline.</p>
 
-        <div id="local-agenda" contenteditable="true" class="theme-agenda border w-full p-4 rounded-xl shadow-sm outline-none overflow-y-auto" style="height: 62vh;"></div>
+            <!-- Collapsible Add / Edit Booking Drawer -->
+            <div id="booking-form-drawer" class="hidden theme-card border p-3.5 rounded-xl shadow-md mb-3 space-y-2.5">
+                <div class="flex justify-between items-center">
+                    <h3 id="booking-form-heading" class="text-xs font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">New Booking Confirmation</h3>
+                    <button type="button" onclick="toggleBookingForm(false)" class="theme-muted text-xs font-extrabold px-2 py-0.5">Cancel</button>
+                </div>
+
+                <input type="hidden" id="booking-edit-id" value="">
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[10px] font-extrabold uppercase theme-muted block mb-1">Category</label>
+                        <select id="booking-category" class="theme-input w-full p-2 rounded-lg text-xs font-extrabold">
+                            <option value="hotel">Hotel / Lodging</option>
+                            <option value="train">Train / Ferry</option>
+                            <option value="car">Car Rental</option>
+                            <option value="flight">Flight</option>
+                            <option value="refuge">TMB Refuge</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-extrabold uppercase theme-muted block mb-1">Confirmation / PNR #</label>
+                        <input type="text" id="booking-code" class="theme-input w-full p-2 rounded-lg text-xs font-black font-mono" placeholder="e.g., 11M89K">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-extrabold uppercase theme-muted block mb-1">Property, Train Route, or Rental Company</label>
+                    <input type="text" id="booking-title" class="theme-input w-full p-2 rounded-lg text-xs font-bold" placeholder="e.g., Hôtel de l'Arve or Railjet Budapest → Vienna">
+                </div>
+
+                <div class="grid grid-cols-5 gap-2">
+                    <div class="col-span-3">
+                        <label class="text-[10px] font-extrabold uppercase theme-muted block mb-1">Date(s) &amp; Time</label>
+                        <input type="text" id="booking-dates" class="theme-input w-full p-2 rounded-lg text-xs font-semibold" placeholder="e.g., Jun 19–21 • Check-in 15:00">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="text-[10px] font-extrabold uppercase theme-muted block mb-1">Start Date (Sort)</label>
+                        <input type="date" id="booking-sort-date" value="2027-06-03" class="theme-input w-full p-2 rounded-lg text-xs font-bold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-extrabold uppercase theme-muted block mb-1">Street Address, Station, or Pickup Desk (for Map Nav)</label>
+                    <input type="text" id="booking-address" class="theme-input w-full p-2 rounded-lg text-xs font-semibold" placeholder="e.g., 60 Impasse des Anémones, Chamonix, France">
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-extrabold uppercase theme-muted block mb-1">Notes (Room type, platform, luggage, or check-in rules)</label>
+                    <input type="text" id="booking-notes" class="theme-input w-full p-2 rounded-lg text-xs font-semibold" placeholder="e.g., Half-board included; luggage storage confirmed">
+                </div>
+
+                <button type="button" onclick="saveBookingEntry()" class="w-full bg-emerald-600 text-white py-2.5 px-3 rounded-xl text-xs font-extrabold shadow active:bg-emerald-700">
+                    <i class="fas fa-check mr-1.5"></i>Save Booking Offline
+                </button>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="flex gap-1.5 overflow-x-auto pb-2 mb-2">
+                <button type="button" id="bfilter-all" onclick="filterBookings('all')" class="bg-slate-900 dark:bg-blue-600 text-white px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0">All</button>
+                <button type="button" id="bfilter-hotel" onclick="filterBookings('hotel')" class="theme-card border px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0">Hotels</button>
+                <button type="button" id="bfilter-train" onclick="filterBookings('train')" class="theme-card border px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0">Trains / Ferry</button>
+                <button type="button" id="bfilter-car" onclick="filterBookings('car')" class="theme-card border px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0">Car Rental</button>
+                <button type="button" id="bfilter-flight" onclick="filterBookings('flight')" class="theme-card border px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0">Flights</button>
+                <button type="button" id="bfilter-refuge" onclick="filterBookings('refuge')" class="theme-card border px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0">TMB Refuges</button>
+            </div>
+
+            <!-- Structured Booking Cards Container -->
+            <div id="bookings-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- SUB-VIEW B: FULL FREEFORM ITINERARY NOTES -->
+        <div id="agenda-view-notes" class="hidden">
+            <div class="flex justify-between items-center mb-2">
+                <p class="text-xs font-semibold theme-muted">Tap text below to edit freeform notes. Auto-saves offline.</p>
+                <div class="flex gap-1.5 shrink-0">
+                    <button onclick="resetDefaultItinerary()" class="theme-card border px-2.5 py-1.5 rounded-lg text-xs font-extrabold shadow-sm active:scale-95">
+                        <i class="fas fa-undo mr-1 text-amber-500"></i>Reset
+                    </button>
+                    <button onclick="exportAgendaTxt()" class="bg-blue-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-extrabold shadow-sm active:bg-blue-700">
+                        <i class="fas fa-download mr-1"></i>.txt
+                    </button>
+                </div>
+            </div>
+
+            <div id="local-agenda" contenteditable="true" class="theme-agenda border w-full p-4 rounded-xl shadow-sm outline-none overflow-y-auto" style="height: 58vh;"></div>
+        </div>
     </div>
 
     <!-- =================================================================== -->
@@ -656,18 +735,18 @@
             </button>
         </div>
 
-        <!-- Custom Points of Interest & Notes Backup Card -->
+        <!-- Phone-to-Phone Trip Sync Card (Steve & Michele) -->
         <div class="theme-card border p-4 rounded-xl shadow-sm mb-4">
-            <h3 class="font-extrabold text-sm mb-1"><i class="fas fa-file-export text-blue-500 mr-1.5"></i>Backup / Transfer Custom POIs &amp; Notes</h3>
-            <p class="text-xs theme-muted mb-3">Export your custom Points of Interest and Agenda edits as a JSON file to transfer between your PC and Galaxy S23.</p>
+            <h3 class="font-extrabold text-sm mb-1"><i class="fas fa-sync text-blue-500 mr-1.5"></i>Phone-to-Phone Trip Sync (Steve &amp; Michele)</h3>
+            <p class="text-xs theme-muted mb-3">Share or export all structured Bookings, Confirmations, Custom POIs, and Itinerary edits as a single file to sync across phones.</p>
             <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="exportCustomPOIsJSON()" class="theme-subcard border py-2 px-3 rounded-xl text-xs font-extrabold active:scale-95">
-                    <i class="fas fa-download text-blue-500 mr-1.5"></i>Export JSON
+                <button type="button" onclick="shareOrExportTripSync()" class="bg-blue-600 text-white py-2.5 px-3 rounded-xl text-xs font-extrabold shadow active:bg-blue-700">
+                    <i class="fas fa-share-alt mr-1.5"></i>Share / Export Sync
                 </button>
-                <button type="button" onclick="document.getElementById('import-poi-json-file').click()" class="theme-subcard border py-2 px-3 rounded-xl text-xs font-extrabold active:scale-95">
-                    <i class="fas fa-upload text-emerald-500 mr-1.5"></i>Import JSON
+                <button type="button" onclick="document.getElementById('import-poi-json-file').click()" class="theme-subcard border py-2.5 px-3 rounded-xl text-xs font-extrabold active:scale-95">
+                    <i class="fas fa-upload text-emerald-500 mr-1.5"></i>Import Sync File
                 </button>
-                <input type="file" id="import-poi-json-file" accept=".json" onchange="importCustomPOIsJSON(event)" class="hidden">
+                <input type="file" id="import-poi-json-file" accept=".json,application/json" onchange="importCustomPOIsJSON(event)" class="hidden">
             </div>
         </div>
 
@@ -741,7 +820,7 @@
         </button>
     </nav>
 
-    <!-- External Itinerary Data File (no hardcoded itinerary inside index.html) -->
+    <!-- External Itinerary Data File (optional; standalone fallback built into script below) -->
     <script src="trip_data_2027.js"></script>
 
     <!-- =================================================================== -->
@@ -984,6 +1063,26 @@
         };
 
         // ITINERARY_STOPS and DEFAULT_ITINERARY_HTML are loaded externally from trip_data_2027.js
+        // Safe standalone fallback if index.html is previewed without trip_data_2027.js
+        if (typeof window.ITINERARY_STOPS === 'undefined') {
+            window.ITINERARY_STOPS = [
+                { id: "budapest", city: "Budapest", country: "Hungary", dateLabel: "Jun 3–5", startMD: 602, endMD: 605, lat: 47.4979, lon: 19.0402, zoom: 13, currency: "HUF", langLabel: "Hungarian", voiceCode: "hu-HU", pointsOfInterest: ["voco Budapest D8 by IHG - Dorottya utca 8, central Pest"] },
+                { id: "vienna", city: "Vienna", country: "Austria", dateLabel: "Jun 6–8", startMD: 606, endMD: 608, lat: 48.2082, lon: 16.3738, zoom: 13, currency: "EUR", langLabel: "German", voiceCode: "de-DE", pointsOfInterest: [] },
+                { id: "ljubljana", city: "Ljubljana", country: "Slovenia", dateLabel: "Jun 9–10", startMD: 609, endMD: 610, lat: 46.0569, lon: 14.5058, zoom: 13, currency: "EUR", langLabel: "Slovenian", voiceCode: "sl-SI", pointsOfInterest: [] },
+                { id: "porec", city: "Poreč", country: "Croatia", dateLabel: "Jun 11–13", startMD: 611, endMD: 613, lat: 45.2272, lon: 13.5947, zoom: 13, currency: "EUR", langLabel: "Croatian", voiceCode: "hr-HR", pointsOfInterest: [] },
+                { id: "venice", city: "Venice", country: "Italy", dateLabel: "Jun 14", startMD: 614, endMD: 614, lat: 45.4408, lon: 12.3155, zoom: 13, currency: "EUR", langLabel: "Italian", voiceCode: "it-IT", pointsOfInterest: [] },
+                { id: "dolomites", city: "Cortina d'Ampezzo", country: "Italy", dateLabel: "Jun 15–18", startMD: 615, endMD: 618, lat: 46.5405, lon: 12.1357, zoom: 12, currency: "EUR", langLabel: "Italian / German", voiceCode: "it-IT", pointsOfInterest: [] },
+                { id: "garda", city: "Desenzano del Garda", country: "Italy", dateLabel: "Jun 19–20", startMD: 619, endMD: 620, lat: 45.4722, lon: 10.5383, zoom: 12, currency: "EUR", langLabel: "Italian", voiceCode: "it-IT", pointsOfInterest: [] },
+                { id: "aosta", city: "Aosta Valley", country: "Italy", dateLabel: "Jun 21–22", startMD: 621, endMD: 622, lat: 45.7349, lon: 7.3131, zoom: 12, currency: "EUR", langLabel: "Italian / French", voiceCode: "it-IT", pointsOfInterest: [] },
+                { id: "courmayeur", city: "Courmayeur", country: "Italy", dateLabel: "Jun 23", startMD: 623, endMD: 623, lat: 45.7969, lon: 6.9689, zoom: 13, currency: "EUR", langLabel: "Italian / French", voiceCode: "it-IT", pointsOfInterest: [] },
+                { id: "chamonix", city: "Chamonix-Mont-Blanc", country: "France", dateLabel: "Jun 24 & Jul 7", startMD: 624, endMD: 624, lat: 45.9237, lon: 6.8694, zoom: 13, currency: "EUR", langLabel: "French", voiceCode: "fr-FR", pointsOfInterest: ["Hôtel de l'Arve - Confirmation #11M89K"] },
+                { id: "tmb", city: "Tour du Mont Blanc", country: "France", dateLabel: "Jun 25–Jul 6", startMD: 625, endMD: 706, lat: 45.8326, lon: 6.8652, zoom: 11, currency: "EUR", langLabel: "French / Italian", voiceCode: "fr-FR", pointsOfInterest: [] },
+                { id: "geneva", city: "Geneva", country: "Switzerland", dateLabel: "Jul 8–10", startMD: 708, endMD: 710, lat: 46.2044, lon: 6.1432, zoom: 13, currency: "CHF", langLabel: "French", voiceCode: "fr-FR", pointsOfInterest: [] }
+            ];
+        }
+        if (typeof window.DEFAULT_ITINERARY_HTML === 'undefined') {
+            window.DEFAULT_ITINERARY_HTML = '<h3>2027 European Sabbatical (Jun 2 – Jul 10, 2027)</h3><ul><li><strong>Jun 2:</strong> Depart Charlotte (CLT) → Budapest (BUD)</li></ul>';
+        }
 
         const BASELINE_RATES = {
             USD: 1.0,
@@ -1028,6 +1127,713 @@
         let isShowLocalEnlarged = false;
         let isListening = false;
         let recognitionInstance = null;
+
+        // -------------------------------------------------------------------
+        // 2B. STOP POINTS OF INTEREST (GUIDE + USER CUSTOM NOTES)
+        // -------------------------------------------------------------------
+        let poiManualOverrideStopId = null;
+
+        function populatePOISelector() {
+            const sel = document.getElementById('stop-poi-select');
+            if (!sel || typeof ITINERARY_STOPS === 'undefined') return;
+            sel.innerHTML = '<option value="auto">Auto (GPS / Date)</option>';
+            ITINERARY_STOPS.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = `${s.city} (${s.dateLabel})`;
+                sel.appendChild(opt);
+            });
+        }
+
+        function onPOISelectChange() {
+            const sel = document.getElementById('stop-poi-select');
+            if (!sel) return;
+            if (sel.value === 'auto') {
+                poiManualOverrideStopId = null;
+                const autoStop = resolveAutoPOIStop();
+                renderStopPOIs(autoStop.id, true);
+                showToast(`Points of Interest set to Auto (${autoStop.city})`);
+            } else {
+                poiManualOverrideStopId = sel.value;
+                renderStopPOIs(sel.value, true);
+            }
+        }
+
+        function getNearestStopWithinRadius(lat, lon, maxMeters = 50000) {
+            if (typeof ITINERARY_STOPS === 'undefined') return null;
+            let closest = null;
+            let minDist = Infinity;
+            ITINERARY_STOPS.forEach(s => {
+                const d = getHaversineMeters(lat, lon, s.lat, s.lon);
+                if (d < minDist) {
+                    minDist = d;
+                    closest = s;
+                }
+            });
+            return (closest && minDist <= maxMeters) ? closest : null;
+        }
+
+        function resolveAutoPOIStop() {
+            const mapSel = document.getElementById('map-stop-select');
+            if (mapSel && mapSel.value !== 'auto') {
+                return ITINERARY_STOPS.find(s => s.id === mapSel.value) || getExpectedItineraryStop(new Date());
+            }
+            if (lastKnownCoords) {
+                const gpsStop = getNearestStopWithinRadius(lastKnownCoords.lat, lastKnownCoords.lon, 50000);
+                if (gpsStop) return gpsStop;
+            }
+            return getExpectedItineraryStop(new Date());
+        }
+
+        function getCustomStopPOIs() {
+            try {
+                return JSON.parse(localStorage.getItem('sabbatical_custom_pois_2027')) || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveCustomStopPOIs(store) {
+            localStorage.setItem('sabbatical_custom_pois_2027', JSON.stringify(store));
+        }
+
+        function getActivePOIStop() {
+            if (poiManualOverrideStopId) {
+                return ITINERARY_STOPS.find(s => s.id === poiManualOverrideStopId) || ITINERARY_STOPS[0];
+            }
+            return resolveAutoPOIStop();
+        }
+
+        function renderStopPOIs(stopId, forceSwitch = false) {
+            if (!forceSwitch && poiManualOverrideStopId && stopId !== poiManualOverrideStopId) {
+                stopId = poiManualOverrideStopId;
+            }
+            const stop = ITINERARY_STOPS.find(s => s.id === stopId) || getActivePOIStop();
+            const listEl = document.getElementById('stop-poi-list');
+            const selEl = document.getElementById('stop-poi-select');
+            if (!listEl || !stop) return;
+
+            activeFocusedStopId = stop.id;
+            if (selEl) {
+                selEl.value = stop.id;
+            }
+            listEl.innerHTML = '';
+
+            const builtIn = Array.isArray(stop.pointsOfInterest) ? stop.pointsOfInterest : [];
+            builtIn.forEach(rawItem => {
+                const parts = rawItem.split(' - ');
+                const title = parts[0].trim();
+                const desc = parts.slice(1).join(' - ').trim();
+                const query = encodeURIComponent(`${title}, ${stop.city}`);
+
+                const row = document.createElement('div');
+                row.className = 'py-2 flex items-start justify-between gap-2';
+                row.innerHTML = `
+                    <div class="text-xs leading-snug min-w-0 flex-1">
+                        <span class="inline-block text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-slate-600/15 text-slate-700 dark:text-slate-300 mr-1">Guide</span>
+                        <span class="font-extrabold">${escapeHtmlText(title)}</span>${desc ? `<span class="theme-muted font-semibold"> — ${escapeHtmlText(desc)}</span>` : ''}
+                    </div>
+                    <a href="geo:${stop.lat},${stop.lon}?q=${query}" class="theme-subcard border px-2 py-1 rounded-lg text-[10px] font-extrabold text-blue-600 dark:text-blue-400 shrink-0 active:scale-95">
+                        Map <i class="fas fa-external-link-alt text-[8px] ml-0.5"></i>
+                    </a>
+                `;
+                listEl.appendChild(row);
+            });
+
+            const allCustom = getCustomStopPOIs();
+            const customItems = allCustom[stop.id] || [];
+            customItems.forEach((item, idx) => {
+                const query = encodeURIComponent(`${item.name}, ${stop.city}`);
+                const badgeClass = item.source === 'Recommended'
+                    ? 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-400'
+                    : item.source === 'Food / Drink'
+                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                        : 'bg-blue-600/15 text-blue-700 dark:text-blue-400';
+
+                const row = document.createElement('div');
+                row.className = 'py-2 flex items-start justify-between gap-2';
+                row.innerHTML = `
+                    <div class="text-xs leading-snug min-w-0 flex-1">
+                        <span class="inline-block text-[9.5px] font-extrabold px-1.5 py-0.5 rounded ${badgeClass} mr-1">${escapeHtmlText(item.source)}</span>
+                        <span class="font-extrabold">${escapeHtmlText(item.name)}</span>${item.note ? `<span class="theme-muted font-semibold"> — ${escapeHtmlText(item.note)}</span>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <a href="geo:${stop.lat},${stop.lon}?q=${query}" class="theme-subcard border px-2 py-1 rounded-lg text-[10px] font-extrabold text-blue-600 dark:text-blue-400 active:scale-95">
+                            Map <i class="fas fa-external-link-alt text-[8px] ml-0.5"></i>
+                        </a>
+                        <button type="button" onclick="deleteCustomStopPOI('${stop.id}', ${idx})" aria-label="Remove point of interest" class="theme-subcard border px-2 py-1 rounded-lg text-[10px] font-extrabold text-red-500 active:scale-95">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+
+            if (builtIn.length === 0 && customItems.length === 0) {
+                listEl.innerHTML = '<p class="text-xs font-semibold theme-muted py-1">No points of interest saved for this stop yet — add your own below.</p>';
+            }
+        }
+
+        function addCustomStopPOI() {
+            const nameInput = document.getElementById('custom-poi-name');
+            const sourceSelect = document.getElementById('custom-poi-source');
+            const noteInput = document.getElementById('custom-poi-note');
+            if (!nameInput) return;
+
+            const name = nameInput.value.trim();
+            if (!name) {
+                showToast('Enter a place or activity name first');
+                return;
+            }
+
+            const stop = getActivePOIStop();
+            const allCustom = getCustomStopPOIs();
+            if (!allCustom[stop.id]) allCustom[stop.id] = [];
+
+            allCustom[stop.id].push({
+                name,
+                source: sourceSelect ? sourceSelect.value : 'My Idea',
+                note: noteInput ? noteInput.value.trim() : '',
+                addedAt: new Date().toISOString().slice(0, 10)
+            });
+
+            saveCustomStopPOIs(allCustom);
+            nameInput.value = '';
+            if (noteInput) noteInput.value = '';
+            renderStopPOIs(stop.id);
+            showToast(`Saved "${name}" to ${stop.city}`);
+        }
+
+        function deleteCustomStopPOI(stopId, index) {
+            const allCustom = getCustomStopPOIs();
+            if (!allCustom[stopId]) return;
+            allCustom[stopId].splice(index, 1);
+            saveCustomStopPOIs(allCustom);
+            renderStopPOIs(stopId);
+            showToast('Point of interest removed');
+        }
+
+        function exportCustomPOIsJSON() {
+            shareOrExportTripSync();
+        }
+
+        function shareOrExportTripSync() {
+            const bookings = getStoredBookings();
+            const customPOIs = getCustomStopPOIs();
+            const agendaHTML = localStorage.getItem('travel_agenda') || '';
+            const payload = {
+                app: 'SabbaticalTravelCompanion2027',
+                version: 2,
+                exportedAt: new Date().toISOString(),
+                bookings,
+                customPOIs,
+                agendaHTML
+            };
+            const jsonStr = JSON.stringify(payload, null, 2);
+            const fileName = `Sabbatical_2027_Sync_${new Date().toISOString().slice(0, 10)}.json`;
+
+            // Try Android Web Share API with file first so Steve/Michele can tap Messages/WhatsApp directly
+            try {
+                const fileObj = new File([jsonStr], fileName, { type: 'application/json' });
+                if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+                    navigator.share({
+                        title: 'Sabbatical 2027 Trip Sync',
+                        text: `Updated trip sync (${bookings.length} bookings). Import this file in the Sabbatical app.`,
+                        files: [fileObj]
+                    }).catch(() => {});
+                    return;
+                }
+            } catch (e) {
+                // Fall back to direct file download
+            }
+
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Exported ${bookings.length} bookings & trip data (${fileName})`);
+        }
+
+        function importCustomPOIsJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    let importedCount = 0;
+
+                    if (Array.isArray(parsed.bookings)) {
+                        saveStoredBookings(parsed.bookings);
+                        renderBookings();
+                        syncBriefingBookingCard();
+                        importedCount += parsed.bookings.length;
+                    }
+                    if (parsed.customPOIs && typeof parsed.customPOIs === 'object') {
+                        saveCustomStopPOIs(parsed.customPOIs);
+                        renderStopPOIs(activeFocusedStopId);
+                    }
+                    if (parsed.agendaHTML) {
+                        localStorage.setItem('travel_agenda', parsed.agendaHTML);
+                        const agendaEl = document.getElementById('local-agenda');
+                        if (agendaEl) agendaEl.innerHTML = parsed.agendaHTML;
+                        syncBriefingPinnedLine();
+                    }
+                    showToast(`Synced ${importedCount} bookings, POIs & itinerary!`);
+                } catch (err) {
+                    showToast('Invalid JSON sync file');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // -------------------------------------------------------------------
+        // 4C. STRUCTURED BOOKINGS & CONFIRMATIONS MANAGER
+        // -------------------------------------------------------------------
+        const BOOKING_CATEGORY_META = {
+            hotel: { label: 'Hotel', icon: 'fa-bed', badgeClass: 'bg-blue-600/15 text-blue-700 dark:text-blue-400' },
+            train: { label: 'Train / Ferry', icon: 'fa-train', badgeClass: 'bg-purple-600/15 text-purple-700 dark:text-purple-400' },
+            car: { label: 'Car Rental', icon: 'fa-car', badgeClass: 'bg-amber-500/15 text-amber-800 dark:text-amber-300' },
+            flight: { label: 'Flight', icon: 'fa-plane', badgeClass: 'bg-sky-600/15 text-sky-700 dark:text-sky-400' },
+            refuge: { label: 'TMB Refuge', icon: 'fa-campground', badgeClass: 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-400' }
+        };
+
+        const SEEDED_BOOKINGS_2027 = (typeof window.DEFAULT_BOOKINGS_2027 !== 'undefined' && Array.isArray(window.DEFAULT_BOOKINGS_2027))
+            ? window.DEFAULT_BOOKINGS_2027
+            : [
+                {
+                    id: 'bk-budapest-hotel',
+                    category: 'hotel',
+                    title: 'voco Budapest D8 by IHG',
+                    dates: 'Jun 3–5, 2027 (2 Nights)',
+                    sortDate: '2027-06-03',
+                    code: '',
+                    address: 'Dorottya utca 8, 1051 Budapest, Hungary',
+                    notes: 'Central Pest base near Parliament & Danube riverfront'
+                },
+                {
+                    id: 'bk-chamonix-pre',
+                    category: 'hotel',
+                    title: "Hôtel de l'Arve (Pre-TMB)",
+                    dates: 'Jun 19–21, 2027 (2 Nights)',
+                    sortDate: '2027-06-19',
+                    code: '11M89K',
+                    address: "60 Impasse des Anémones, 74400 Chamonix-Mont-Blanc, France",
+                    notes: 'Staging stay before Tour du Mont Blanc departure'
+                },
+                {
+                    id: 'bk-tmb-miage',
+                    category: 'refuge',
+                    title: 'TMB Day 2 — Refuge de Miage',
+                    dates: 'Jun 22, 2027 (1 Night)',
+                    sortDate: '2027-06-22',
+                    code: '',
+                    address: 'Refuge de Miage, 74170 Saint-Gervais-les-Bains, France',
+                    notes: 'Via Col de Tricot variant; half-board mountain refuge'
+                },
+                {
+                    id: 'bk-tmb-pres',
+                    category: 'refuge',
+                    title: 'TMB Day 3 — Refuge des Prés',
+                    dates: 'Jun 23, 2027 (1 Night)',
+                    sortDate: '2027-06-23',
+                    code: '',
+                    address: 'Refuge des Prés, 74170 Les Contamines-Montjoie, France',
+                    notes: 'Reserve Naturelle des Contamines-Montjoie'
+                },
+                {
+                    id: 'bk-tmb-bsm',
+                    category: 'hotel',
+                    title: 'TMB Day 4 — Base Camp Lodge',
+                    dates: 'Jun 24, 2027 (1 Night)',
+                    sortDate: '2027-06-24',
+                    code: '',
+                    address: '1116 Avenue du Centenaire, 73700 Bourg-Saint-Maurice, France',
+                    notes: 'Les Chapieux / Bourg-Saint-Maurice valley overnight'
+                },
+                {
+                    id: 'bk-tmb-combal',
+                    category: 'refuge',
+                    title: 'TMB Day 5 — Cabane du Combal',
+                    dates: 'Jun 25, 2027 (1 Night)',
+                    sortDate: '2027-06-25',
+                    code: '',
+                    address: 'Cabane du Combal, Val Veny, 11013 Courmayeur AO, Italy',
+                    notes: 'Crossed Col de la Seigne into Val Veny, Italy'
+                },
+                {
+                    id: 'bk-tmb-courmayeur',
+                    category: 'hotel',
+                    title: "TMB Days 6–7 — Hotel Bouton d'Or",
+                    dates: 'Jun 26–27, 2027 (2 Nights)',
+                    sortDate: '2027-06-26',
+                    code: '',
+                    address: 'Strada Statale 26 n. 10, 11013 Courmayeur AO, Italy',
+                    notes: 'Rest / zero day in Courmayeur'
+                },
+                {
+                    id: 'bk-tmb-elena',
+                    category: 'refuge',
+                    title: 'TMB Day 8 — Rifugio Elena',
+                    dates: 'Jun 28, 2027 (1 Night)',
+                    sortDate: '2027-06-28',
+                    code: '',
+                    address: 'Rifugio Elena, Val Ferret, 11013 Courmayeur AO, Italy',
+                    notes: 'Head of Italian Val Ferret below Grand Col Ferret'
+                },
+                {
+                    id: 'bk-tmb-lafouly',
+                    category: 'hotel',
+                    title: 'TMB Day 9 — Hôtel Edelweiss',
+                    dates: 'Jun 29, 2027 (1 Night)',
+                    sortDate: '2027-06-29',
+                    code: '',
+                    address: 'Route Principale 51, 1944 La Fouly, Switzerland',
+                    notes: 'Crossed Grand Col Ferret into Swiss Val Ferret (CHF)'
+                },
+                {
+                    id: 'bk-tmb-arpette',
+                    category: 'refuge',
+                    title: "TMB Day 10 — Relais d'Arpette",
+                    dates: 'Jun 30, 2027 (1 Night)',
+                    sortDate: '2027-06-30',
+                    code: '',
+                    address: "Val d'Arpette 10, 1938 Champex-Lac, Switzerland",
+                    notes: 'Base of Fenêtre d’Arpette / Bovine route'
+                },
+                {
+                    id: 'bk-tmb-trient',
+                    category: 'hotel',
+                    title: 'TMB Day 11 — Auberge La Grande Ourse',
+                    dates: 'Jul 1, 2027 (1 Night)',
+                    sortDate: '2027-07-01',
+                    code: '',
+                    address: 'Route de la Forclaz 31, 1929 Trient, Switzerland',
+                    notes: 'Trient valley overnight'
+                },
+                {
+                    id: 'bk-tmb-boerne',
+                    category: 'refuge',
+                    title: 'TMB Day 12 — Gîte Auberge la Boerne',
+                    dates: 'Jul 2, 2027 (1 Night)',
+                    sortDate: '2027-07-02',
+                    code: '',
+                    address: 'Tré-le-Champ, 74400 Chamonix-Mont-Blanc, France',
+                    notes: 'Crossed Col de Balme back into France'
+                },
+                {
+                    id: 'bk-chamonix-post',
+                    category: 'hotel',
+                    title: "Hôtel de l'Arve (Post-TMB)",
+                    dates: 'Jul 3–4, 2027 (1 Night)',
+                    sortDate: '2027-07-03',
+                    code: '11M89K',
+                    address: "60 Impasse des Anémones, 74400 Chamonix-Mont-Blanc, France",
+                    notes: 'TMB finish celebration & luggage pickup'
+                }
+            ];
+
+        let activeBookingFilter = 'all';
+        let activeBriefBooking = null;
+
+        function getStoredBookings() {
+            try {
+                const raw = localStorage.getItem('sabbatical_bookings_2027');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {
+                // Ignore corrupt storage
+            }
+            return [...SEEDED_BOOKINGS_2027];
+        }
+
+        function saveStoredBookings(list) {
+            localStorage.setItem('sabbatical_bookings_2027', JSON.stringify(list));
+        }
+
+        function copyTextReliable(text, toastSuccessMsg) {
+            if (!text) return;
+            const fallbackCopy = () => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(toastSuccessMsg || `Copied: ${text}`);
+                } catch (err) {
+                    showToast(`Code: ${text}`);
+                }
+                document.body.removeChild(ta);
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast(toastSuccessMsg || `Copied: ${text}`))
+                    .catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        }
+
+        function navigateBookingAddress(address, title) {
+            const q = encodeURIComponent(address || title || '');
+            if (!q) {
+                showToast('No address saved for this booking');
+                return;
+            }
+            window.location.href = `geo:0,0?q=${q}`;
+        }
+
+        function switchAgendaSubtab(view) {
+            const bView = document.getElementById('agenda-view-bookings');
+            const nView = document.getElementById('agenda-view-notes');
+            const bBtn = document.getElementById('agenda-subtab-bookings');
+            const nBtn = document.getElementById('agenda-subtab-notes');
+
+            if (view === 'notes') {
+                if (bView) bView.classList.add('hidden');
+                if (nView) nView.classList.remove('hidden');
+                if (nBtn) nBtn.className = 'bg-blue-600 text-white py-2 px-2 rounded-lg text-xs font-extrabold shadow-sm transition';
+                if (bBtn) bBtn.className = 'py-2 px-2 rounded-lg text-xs font-extrabold theme-muted transition';
+            } else {
+                if (nView) nView.classList.add('hidden');
+                if (bView) bView.classList.remove('hidden');
+                if (bBtn) bBtn.className = 'bg-blue-600 text-white py-2 px-2 rounded-lg text-xs font-extrabold shadow-sm transition';
+                if (nBtn) nBtn.className = 'py-2 px-2 rounded-lg text-xs font-extrabold theme-muted transition';
+            }
+        }
+
+        function toggleBookingForm(forceOpen) {
+            const drawer = document.getElementById('booking-form-drawer');
+            const label = document.getElementById('toggle-booking-form-label');
+            if (!drawer) return;
+
+            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : drawer.classList.contains('hidden');
+            if (shouldOpen) {
+                drawer.classList.remove('hidden');
+                if (label) label.textContent = 'Close Form';
+            } else {
+                drawer.classList.add('hidden');
+                if (label) label.textContent = 'Add Booking / Confirmation';
+                resetBookingFormFields();
+            }
+        }
+
+        function resetBookingFormFields() {
+            const editId = document.getElementById('booking-edit-id');
+            const heading = document.getElementById('booking-form-heading');
+            if (editId) editId.value = '';
+            if (heading) heading.textContent = 'New Booking Confirmation';
+            const ids = ['booking-code', 'booking-title', 'booking-dates', 'booking-address', 'booking-notes'];
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            const catEl = document.getElementById('booking-category');
+            if (catEl) catEl.value = 'hotel';
+        }
+
+        function saveBookingEntry() {
+            const titleEl = document.getElementById('booking-title');
+            const title = (titleEl?.value || '').trim();
+            if (!title) {
+                showToast('Enter a hotel, train, car rental, or flight name first');
+                return;
+            }
+
+            const editId = (document.getElementById('booking-edit-id')?.value || '').trim();
+            const entry = {
+                id: editId || `bk-${Date.now()}`,
+                category: document.getElementById('booking-category')?.value || 'hotel',
+                code: (document.getElementById('booking-code')?.value || '').trim(),
+                title,
+                dates: (document.getElementById('booking-dates')?.value || '').trim() || 'Jun 2027',
+                sortDate: document.getElementById('booking-sort-date')?.value || '2027-06-03',
+                address: (document.getElementById('booking-address')?.value || '').trim(),
+                notes: (document.getElementById('booking-notes')?.value || '').trim()
+            };
+
+            const list = getStoredBookings();
+            const existingIdx = list.findIndex(b => b.id === entry.id);
+            if (existingIdx >= 0) {
+                list[existingIdx] = entry;
+            } else {
+                list.push(entry);
+            }
+
+            list.sort((a, b) => (a.sortDate || '').localeCompare(b.sortDate || ''));
+            saveStoredBookings(list);
+            toggleBookingForm(false);
+            renderBookings();
+            syncBriefingBookingCard();
+            showToast(`Saved "${entry.title}"`);
+        }
+
+        function editBookingEntry(id) {
+            const list = getStoredBookings();
+            const item = list.find(b => b.id === id);
+            if (!item) return;
+
+            switchAgendaSubtab('bookings');
+            toggleBookingForm(true);
+
+            const heading = document.getElementById('booking-form-heading');
+            if (heading) heading.textContent = 'Edit Booking Confirmation';
+            document.getElementById('booking-edit-id').value = item.id;
+            document.getElementById('booking-category').value = item.category || 'hotel';
+            document.getElementById('booking-code').value = item.code || '';
+            document.getElementById('booking-title').value = item.title || '';
+            document.getElementById('booking-dates').value = item.dates || '';
+            document.getElementById('booking-sort-date').value = item.sortDate || '2027-06-03';
+            document.getElementById('booking-address').value = item.address || '';
+            document.getElementById('booking-notes').value = item.notes || '';
+        }
+
+        function deleteBookingEntry(id) {
+            const list = getStoredBookings().filter(b => b.id !== id);
+            saveStoredBookings(list);
+            renderBookings();
+            syncBriefingBookingCard();
+            showToast('Booking removed');
+        }
+
+        function filterBookings(cat) {
+            activeBookingFilter = cat;
+            ['all', 'hotel', 'train', 'car', 'flight', 'refuge'].forEach(key => {
+                const btn = document.getElementById(`bfilter-${key}`);
+                if (!btn) return;
+                if (key === cat) {
+                    btn.className = 'bg-slate-900 dark:bg-blue-600 text-white px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0';
+                } else {
+                    btn.className = 'theme-card border px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0';
+                }
+            });
+            renderBookings();
+        }
+
+        function renderBookings() {
+            const container = document.getElementById('bookings-list');
+            const countBadge = document.getElementById('bookings-count-badge');
+            const allBookings = getStoredBookings().sort((a, b) => (a.sortDate || '').localeCompare(b.sortDate || ''));
+
+            if (countBadge) countBadge.textContent = String(allBookings.length);
+            if (!container) return;
+
+            const filtered = activeBookingFilter === 'all'
+                ? allBookings
+                : allBookings.filter(b => b.category === activeBookingFilter);
+
+            container.innerHTML = '';
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="theme-card border p-4 rounded-xl text-center text-xs font-semibold theme-muted">No bookings in this category yet — tap <strong>Add Booking / Confirmation</strong> above.</div>';
+                return;
+            }
+
+            filtered.forEach(item => {
+                const meta = BOOKING_CATEGORY_META[item.category] || BOOKING_CATEGORY_META.hotel;
+                const card = document.createElement('div');
+                card.className = 'theme-card border p-3 rounded-xl shadow-sm';
+
+                const codeBtnHtml = item.code
+                    ? `<button type="button" data-copy-code="${escapeHtmlText(item.code)}" data-copy-title="${escapeHtmlText(item.title)}" class="bk-copy-btn bg-blue-600/15 text-blue-700 dark:text-blue-400 px-2.5 py-1 rounded-lg text-[11px] font-black font-mono active:scale-95 transition flex items-center gap-1"><i class="fas fa-copy text-[10px]"></i><span>${escapeHtmlText(item.code)}</span></button>`
+                    : `<button type="button" onclick="editBookingEntry('${escapeHtmlText(item.id)}')" class="theme-subcard border px-2 py-1 rounded-lg text-[10px] font-extrabold theme-muted active:scale-95">+ Add Conf #</button>`;
+
+                const navBtnHtml = item.address
+                    ? `<button type="button" data-nav-addr="${escapeHtmlText(item.address)}" data-nav-title="${escapeHtmlText(item.title)}" class="bk-nav-btn bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1"><i class="fas fa-directions text-[10px]"></i><span>Navigate</span></button>`
+                    : '';
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-1">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-md ${meta.badgeClass}">
+                                <i class="fas ${meta.icon}"></i>${meta.label}
+                            </span>
+                            <span class="text-[11px] font-extrabold theme-muted">${escapeHtmlText(item.dates)}</span>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="editBookingEntry('${escapeHtmlText(item.id)}')" aria-label="Edit booking" class="theme-subcard border w-7 h-7 rounded-lg text-[10px] theme-muted active:scale-95 flex items-center justify-center">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                            <button type="button" onclick="deleteBookingEntry('${escapeHtmlText(item.id)}')" aria-label="Delete booking" class="theme-subcard border w-7 h-7 rounded-lg text-[10px] text-red-500 active:scale-95 flex items-center justify-center">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-sm font-black leading-snug mb-1">${escapeHtmlText(item.title)}</p>
+                    ${item.address ? `<p class="text-[11px] font-semibold theme-muted mb-1"><i class="fas fa-map-marker-alt text-rose-500 mr-1"></i>${escapeHtmlText(item.address)}</p>` : ''}
+                    ${item.notes ? `<p class="text-[11px] font-medium theme-muted mb-2">${escapeHtmlText(item.notes)}</p>` : ''}
+                    <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200 dark:border-zinc-800">
+                        ${codeBtnHtml}
+                        ${navBtnHtml}
+                    </div>
+                `;
+
+                const copyBtn = card.querySelector('.bk-copy-btn');
+                if (copyBtn) {
+                    copyBtn.onclick = () => copyTextReliable(item.code, `Copied confirmation #${item.code} (${item.title})`);
+                }
+                const navBtn = card.querySelector('.bk-nav-btn');
+                if (navBtn) {
+                    navBtn.onclick = () => navigateBookingAddress(item.address, item.title);
+                }
+
+                container.appendChild(card);
+            });
+        }
+
+        function syncBriefingBookingCard() {
+            const list = getStoredBookings().sort((a, b) => (a.sortDate || '').localeCompare(b.sortDate || ''));
+            const cardEl = document.getElementById('brief-booking-card');
+            if (!cardEl) return;
+
+            if (list.length === 0) {
+                cardEl.classList.add('hidden');
+                return;
+            }
+            cardEl.classList.remove('hidden');
+
+            const todayISO = new Date().toISOString().slice(0, 10);
+            const upcoming = list.find(b => (b.sortDate || '2027-06-03') >= todayISO) || list[0];
+            activeBriefBooking = upcoming;
+
+            const meta = BOOKING_CATEGORY_META[upcoming.category] || BOOKING_CATEGORY_META.hotel;
+            const badgeEl = document.getElementById('brief-booking-badge');
+            const titleEl = document.getElementById('brief-booking-title');
+            const metaEl = document.getElementById('brief-booking-meta');
+            const codeEl = document.getElementById('brief-booking-code');
+
+            if (badgeEl) badgeEl.innerHTML = `<i class="fas ${meta.icon} mr-1"></i>Next ${meta.label}`;
+            if (titleEl) titleEl.textContent = upcoming.title;
+            if (metaEl) metaEl.textContent = `${upcoming.dates}${upcoming.address ? ' • ' + upcoming.address : ''}`;
+            if (codeEl) codeEl.textContent = upcoming.code ? upcoming.code : 'Add #';
+        }
+
+        function copyBriefBookingCode() {
+            if (!activeBriefBooking) return;
+            if (activeBriefBooking.code) {
+                copyTextReliable(activeBriefBooking.code, `Copied confirmation #${activeBriefBooking.code}`);
+            } else {
+                editBookingEntry(activeBriefBooking.id);
+                switchTab('agenda');
+            }
+        }
+
+        function navigateBriefBooking() {
+            if (!activeBriefBooking) return;
+            navigateBookingAddress(activeBriefBooking.address, activeBriefBooking.title);
+        }
 
         // -------------------------------------------------------------------
         // 2. THEME (OLED TRUE-BLACK VS DAYLIGHT) & NAVIGATION
@@ -1299,32 +2105,13 @@
             if (!mapInstance || !routeOverlayLayer) return;
             routeOverlayLayer.clearLayers();
 
-            // Draw overland route and highlight the Adriatic Ferry Crossing (Porec -> Venice)
-            const porecIdx = ITINERARY_STOPS.findIndex(s => s.id === 'porec');
-            const veniceIdx = ITINERARY_STOPS.findIndex(s => s.id === 'venice');
-
-            if (porecIdx >= 0 && veniceIdx === porecIdx + 1) {
-                const leg1 = ITINERARY_STOPS.slice(0, porecIdx + 1).map(s => [s.lat, s.lon]);
-                const ferryLeg = [
-                    [ITINERARY_STOPS[porecIdx].lat, ITINERARY_STOPS[porecIdx].lon],
-                    [ITINERARY_STOPS[veniceIdx].lat, ITINERARY_STOPS[veniceIdx].lon]
-                ];
-                const leg2 = ITINERARY_STOPS.slice(veniceIdx).map(s => [s.lat, s.lon]);
-
-                L.polyline(leg1, { color: '#3b82f6', weight: 3, opacity: 0.78, dashArray: '6, 6' }).addTo(routeOverlayLayer);
-                L.polyline(ferryLeg, { color: '#06b6d4', weight: 3.5, opacity: 0.9, dashArray: '4, 8' })
-                    .bindPopup('<strong>Adriatic Ferry Crossing</strong><br><span style="font-size:11px;">Poreč, Croatia → Venice, Italy (Jun 11)</span>')
-                    .addTo(routeOverlayLayer);
-                L.polyline(leg2, { color: '#3b82f6', weight: 3, opacity: 0.78, dashArray: '6, 6' }).addTo(routeOverlayLayer);
-            } else {
-                const latLngs = ITINERARY_STOPS.map(s => [s.lat, s.lon]);
-                L.polyline(latLngs, {
-                    color: '#3b82f6',
-                    weight: 3,
-                    opacity: 0.75,
-                    dashArray: '6, 6'
-                }).addTo(routeOverlayLayer);
-            }
+            const latLngs = ITINERARY_STOPS.map(s => [s.lat, s.lon]);
+            L.polyline(latLngs, {
+                color: '#3b82f6',
+                weight: 3,
+                opacity: 0.75,
+                dashArray: '6, 6'
+            }).addTo(routeOverlayLayer);
 
             ITINERARY_STOPS.forEach(stop => {
                 const isSelected = stop.id === activeStopId;
@@ -1375,7 +2162,6 @@
         }
 
         function applyExpectedItineraryLocation(stop, badgePrefix, showNotice = false) {
-            activeFocusedStopId = stop.id;
             lastKnownCoords = { lat: stop.lat, lon: stop.lon };
             detectedLocalCurrency = stop.currency;
             renderItineraryRouteOverlay(stop.id);
@@ -1388,7 +2174,6 @@
             );
             setMapSnapBadge('itinerary', `${badgePrefix}: ${stop.city} (${stop.dateLabel})`);
             applyContextToUI(stop.city, stop.country, stop.langLabel, stop.currency, stop.voiceCode, !navigator.onLine);
-            renderStopPOIs(stop.id);
             if (showNotice) {
                 showToast(`Snapped to ${stop.city} (${stop.dateLabel})`);
             }
@@ -1417,240 +2202,8 @@
         }
 
         function onMapStopSelectChange() {
-            poiManualOverrideStopId = null;
             clearPOIMarkers();
             snapMapToAppropriateLocation(true);
-        }
-
-        // -------------------------------------------------------------------
-        // 4B. STOP POINTS OF INTEREST (GPS PROXIMITY + MANUAL STOP SELECTOR)
-        // -------------------------------------------------------------------
-        let poiManualOverrideStopId = null;
-
-        function populatePOISelector() {
-            const sel = document.getElementById('stop-poi-select');
-            if (!sel || typeof ITINERARY_STOPS === 'undefined') return;
-            sel.innerHTML = '<option value="auto">Auto (GPS / Date)</option>';
-            ITINERARY_STOPS.forEach(s => {
-                const opt = document.createElement('option');
-                opt.value = s.id;
-                opt.textContent = `${s.city} (${s.dateLabel})`;
-                sel.appendChild(opt);
-            });
-        }
-
-        function onPOISelectChange() {
-            const sel = document.getElementById('stop-poi-select');
-            if (!sel) return;
-            if (sel.value === 'auto') {
-                poiManualOverrideStopId = null;
-                const autoStop = resolveAutoPOIStop();
-                renderStopPOIs(autoStop.id, true);
-                showToast(`Points of Interest set to Auto (${autoStop.city})`);
-            } else {
-                poiManualOverrideStopId = sel.value;
-                renderStopPOIs(sel.value, true);
-            }
-        }
-
-        function getNearestStopWithinRadius(lat, lon, maxMeters = 50000) {
-            if (typeof ITINERARY_STOPS === 'undefined') return null;
-            let closest = null;
-            let minDist = Infinity;
-            ITINERARY_STOPS.forEach(s => {
-                const d = getHaversineMeters(lat, lon, s.lat, s.lon);
-                if (d < minDist) {
-                    minDist = d;
-                    closest = s;
-                }
-            });
-            return (closest && minDist <= maxMeters) ? closest : null;
-        }
-
-        function resolveAutoPOIStop() {
-            const mapSel = document.getElementById('map-stop-select');
-            if (mapSel && mapSel.value !== 'auto') {
-                return ITINERARY_STOPS.find(s => s.id === mapSel.value) || getExpectedItineraryStop(new Date());
-            }
-            if (lastKnownCoords) {
-                const gpsStop = getNearestStopWithinRadius(lastKnownCoords.lat, lastKnownCoords.lon, 50000);
-                if (gpsStop) return gpsStop;
-            }
-            return getExpectedItineraryStop(new Date());
-        }
-
-        function getCustomStopPOIs() {
-            try {
-                return JSON.parse(localStorage.getItem('sabbatical_custom_pois_2027')) || {};
-            } catch (e) {
-                return {};
-            }
-        }
-
-        function saveCustomStopPOIs(store) {
-            localStorage.setItem('sabbatical_custom_pois_2027', JSON.stringify(store));
-        }
-
-        function getActivePOIStop() {
-            if (poiManualOverrideStopId) {
-                return ITINERARY_STOPS.find(s => s.id === poiManualOverrideStopId) || ITINERARY_STOPS[0];
-            }
-            return resolveAutoPOIStop();
-        }
-
-        function renderStopPOIs(stopId, forceSwitch = false) {
-            // Preserve the user's manual selection in the POI box during background GPS updates
-            if (!forceSwitch && poiManualOverrideStopId && stopId !== poiManualOverrideStopId) {
-                stopId = poiManualOverrideStopId;
-            }
-            const stop = ITINERARY_STOPS.find(s => s.id === stopId) || getActivePOIStop();
-            const listEl = document.getElementById('stop-poi-list');
-            const selEl = document.getElementById('stop-poi-select');
-            if (!listEl || !stop) return;
-
-            activeFocusedStopId = stop.id;
-            if (selEl) {
-                selEl.value = stop.id;
-            }
-            listEl.innerHTML = '';
-
-            // 1. Built-in Points of Interest from trip_data_2027.js
-            const builtIn = Array.isArray(stop.pointsOfInterest) ? stop.pointsOfInterest : [];
-            builtIn.forEach(rawItem => {
-                const parts = rawItem.split(' - ');
-                const title = parts[0].trim();
-                const desc = parts.slice(1).join(' - ').trim();
-                const query = encodeURIComponent(`${title}, ${stop.city}`);
-
-                const row = document.createElement('div');
-                row.className = 'py-2 flex items-start justify-between gap-2';
-                row.innerHTML = `
-                    <div class="text-xs leading-snug min-w-0 flex-1">
-                        <span class="inline-block text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-slate-600/15 text-slate-700 dark:text-slate-300 mr-1">Guide</span>
-                        <span class="font-extrabold">${escapeHtmlText(title)}</span>${desc ? `<span class="theme-muted font-semibold"> — ${escapeHtmlText(desc)}</span>` : ''}
-                    </div>
-                    <a href="geo:${stop.lat},${stop.lon}?q=${query}" class="theme-subcard border px-2 py-1 rounded-lg text-[10px] font-extrabold text-blue-600 dark:text-blue-400 shrink-0 active:scale-95">
-                        Map <i class="fas fa-external-link-alt text-[8px] ml-0.5"></i>
-                    </a>
-                `;
-                listEl.appendChild(row);
-            });
-
-            // 2. User-added Custom Points of Interest from localStorage
-            const allCustom = getCustomStopPOIs();
-            const customItems = allCustom[stop.id] || [];
-            customItems.forEach((item, idx) => {
-                const query = encodeURIComponent(`${item.name}, ${stop.city}`);
-                const badgeClass = item.source === 'Recommended'
-                    ? 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-400'
-                    : item.source === 'Food / Drink'
-                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                        : 'bg-blue-600/15 text-blue-700 dark:text-blue-400';
-
-                const row = document.createElement('div');
-                row.className = 'py-2 flex items-start justify-between gap-2';
-                row.innerHTML = `
-                    <div class="text-xs leading-snug min-w-0 flex-1">
-                        <span class="inline-block text-[9.5px] font-extrabold px-1.5 py-0.5 rounded ${badgeClass} mr-1">${escapeHtmlText(item.source)}</span>
-                        <span class="font-extrabold">${escapeHtmlText(item.name)}</span>${item.note ? `<span class="theme-muted font-semibold"> — ${escapeHtmlText(item.note)}</span>` : ''}
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <a href="geo:${stop.lat},${stop.lon}?q=${query}" class="theme-subcard border px-2 py-1 rounded-lg text-[10px] font-extrabold text-blue-600 dark:text-blue-400 active:scale-95">
-                            Map <i class="fas fa-external-link-alt text-[8px] ml-0.5"></i>
-                        </a>
-                        <button type="button" onclick="deleteCustomStopPOI('${stop.id}', ${idx})" aria-label="Remove point of interest" class="theme-subcard border px-2 py-1 rounded-lg text-[10px] font-extrabold text-red-500 active:scale-95">
-                            <i class="fas fa-times"></i>
-                        </button>
-                    </div>
-                `;
-                listEl.appendChild(row);
-            });
-
-            if (builtIn.length === 0 && customItems.length === 0) {
-                listEl.innerHTML = '<p class="text-xs font-semibold theme-muted py-1">No points of interest saved for this stop yet — add your own below.</p>';
-            }
-        }
-
-        function addCustomStopPOI() {
-            const nameInput = document.getElementById('custom-poi-name');
-            const sourceSelect = document.getElementById('custom-poi-source');
-            const noteInput = document.getElementById('custom-poi-note');
-            if (!nameInput) return;
-
-            const name = nameInput.value.trim();
-            if (!name) {
-                showToast('Enter a place or activity name first');
-                return;
-            }
-
-            const stop = getActivePOIStop();
-            const allCustom = getCustomStopPOIs();
-            if (!allCustom[stop.id]) allCustom[stop.id] = [];
-
-            allCustom[stop.id].push({
-                name,
-                source: sourceSelect ? sourceSelect.value : 'My Idea',
-                note: noteInput ? noteInput.value.trim() : '',
-                addedAt: new Date().toISOString().slice(0, 10)
-            });
-
-            saveCustomStopPOIs(allCustom);
-            nameInput.value = '';
-            if (noteInput) noteInput.value = '';
-            renderStopPOIs(stop.id);
-            showToast(`Saved "${name}" to ${stop.city}`);
-        }
-
-        function deleteCustomStopPOI(stopId, index) {
-            const allCustom = getCustomStopPOIs();
-            if (!allCustom[stopId]) return;
-            allCustom[stopId].splice(index, 1);
-            saveCustomStopPOIs(allCustom);
-            renderStopPOIs(stopId);
-            showToast('Point of interest removed');
-        }
-
-        function exportCustomPOIsJSON() {
-            const payload = {
-                exportedAt: new Date().toISOString(),
-                customPOIs: getCustomStopPOIs(),
-                agendaHTML: localStorage.getItem('travel_agenda') || ''
-            };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'Sabbatical_2027_POIs_and_Agenda.json';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Custom POIs & Agenda exported to JSON');
-        }
-
-        function importCustomPOIsJSON(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = e => {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (parsed.customPOIs && typeof parsed.customPOIs === 'object') {
-                        saveCustomStopPOIs(parsed.customPOIs);
-                        renderStopPOIs(activeFocusedStopId);
-                    }
-                    if (parsed.agendaHTML) {
-                        localStorage.setItem('travel_agenda', parsed.agendaHTML);
-                        const agendaEl = document.getElementById('local-agenda');
-                        if (agendaEl) agendaEl.innerHTML = parsed.agendaHTML;
-                        syncBriefingPinnedLine();
-                    }
-                    showToast('Imported custom POIs & itinerary backup!');
-                } catch (err) {
-                    showToast('Invalid JSON backup file');
-                }
-            };
-            reader.readAsText(file);
         }
 
         function lon2tile(lon, zoom) {
@@ -1673,7 +2226,7 @@
                 showToast('CacheStorage unavailable in this browser');
                 return;
             }
-            showToast(`Caching offline map tiles for all ${ITINERARY_STOPS.length} route stops...`);
+            showToast('Caching offline map tiles for all 12 route stops...');
             const tileUrls = new Set();
             const zooms = [11, 13];
 
@@ -2186,8 +2739,6 @@
                         'live'
                     );
                     setMapSnapBadge('live', `Live GPS (${lat.toFixed(2)}, ${lon.toFixed(2)})`);
-                    const gpsMatchedStop = getNearestStopWithinRadius(lat, lon, 50000);
-                    renderStopPOIs((gpsMatchedStop || expected).id, false);
 
                     if (navigator.onLine) {
                         fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
@@ -2762,7 +3313,7 @@
                 matchedText = (found || items[0]).textContent.trim();
             } else {
                 const rawLines = (agendaEl.innerText || '').split('\n').map(l => l.trim()).filter(Boolean);
-                matchedText = rawLines[0] || 'Wed, Jun 2: Depart Charlotte (CLT) → Budapest (BUD)';
+                matchedText = rawLines[0] || 'Jun 2: Depart Charlotte (CLT) → Europe';
             }
 
             briefNoteEl.textContent = matchedText;
@@ -2774,26 +3325,13 @@
             agendaEl.innerHTML = DEFAULT_ITINERARY_HTML;
             localStorage.setItem('travel_agenda', DEFAULT_ITINERARY_HTML);
             syncBriefingPinnedLine();
-            showToast('Updated 2027 itinerary loaded');
+            showToast('Default 2027 itinerary restored');
         }
 
         function exportAgendaTxt() {
             const agendaEl = document.getElementById('local-agenda');
             const text = agendaEl ? (agendaEl.innerText || agendaEl.textContent) : '';
-            const customPOIs = getCustomStopPOIs();
-            let poiSection = '\n\n=== CUSTOM POINTS OF INTEREST ===\n';
-            Object.keys(customPOIs).forEach(stopId => {
-                if (Array.isArray(customPOIs[stopId]) && customPOIs[stopId].length > 0) {
-                    const stopObj = ITINERARY_STOPS.find(s => s.id === stopId);
-                    const label = stopObj ? `${stopObj.city} (${stopObj.dateLabel})` : stopId.toUpperCase();
-                    poiSection += `\n[${label}]\n`;
-                    customPOIs[stopId].forEach(p => {
-                        poiSection += `- (${p.source}) ${p.name}${p.note ? ' — ' + p.note : ''}\n`;
-                    });
-                }
-            });
-
-            const blob = new Blob([text + poiSection], { type: 'text/plain' });
+            const blob = new Blob([text], { type: 'text/plain' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -2802,7 +3340,7 @@
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast('Itinerary & custom POIs exported to .txt');
+            showToast('Itinerary exported to .txt');
         }
 
         function autoSaveApiKey() {
@@ -2921,6 +3459,8 @@
             loadCachedRates();
             loadCachedWeather();
             initAgenda();
+            renderBookings();
+            syncBriefingBookingCard();
             renderPhrasebook();
             updateCacheSummaryUI();
 
